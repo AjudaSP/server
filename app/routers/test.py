@@ -8,5 +8,5 @@ router = APIRouter(
 
 @router.get("/estabelecimentos", response_class=HTMLResponse)
 async def home():
-    with open("test_estabelecimentos.html", "r") as file:
+    with open("tests/html/test_estabelecimentos.html", "r") as file:
         return file.read()
