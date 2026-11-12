@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from app.schemas import form
+from app.models.fachadaPesquisa import FachadaPesquisa
 
 router = APIRouter(
     prefix="/forms",
@@ -8,5 +9,5 @@ router = APIRouter(
 
 @router.post("/buscar")
 async def buscar_estabelecimentos(form_data: form.RespostaForm):
-    # Process the form data and perform the search
-    pass
+    config = FachadaPesquisa.processar_formulario(form_data)
+    return {"message": "Configuração de busca processada com sucesso.", "config": config.__dict__}

@@ -20,7 +20,7 @@ class RespostaForm(BaseModel):
     ]
 
     # Etapa 2 — Localização
-    forma_localizacao: Literal[
+    tipo_localizacao: Literal[
         "localizacao_atual",
         "cep",
         "endereco",
