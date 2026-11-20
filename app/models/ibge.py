@@ -1,6 +1,9 @@
 import requests
 from typing import TypedDict, Any
 
+class NenhumMunicipio(Exception):
+    """A API não returnou nenhum municipio verifique o codigo de entrada."""
+
 class Cidade(TypedDict):
     id: int
     nome:str 
@@ -12,6 +15,8 @@ class IBGEApi:
     def request_uf(uf: str):
         response = requests.get(f"{IBGEApi.base_url}/estados/{uf}/municipios")
         response.raise_for_status()
+        if len(response.json())==0:
+            raise NenhumMunicipio
         return IBGEApi.limpar(response.json(),['nome','id'])
 
     @staticmethod
