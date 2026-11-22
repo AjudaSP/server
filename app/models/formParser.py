@@ -7,7 +7,7 @@ from app.config import filtros_possiveis, filtros_pre_busca_possiveis, filtros_p
 class ConfigBusca:
     buscarCAPS : bool = False
     tipo_localizacao : Optional[str] = None
-    campus_localizacao : dict[str, Any] = field(default_factory=dict)
+    campos_localizacao : dict[str, Any] = field(default_factory=dict)
     mesma_cidade : bool = False
     precisa_localizar : bool = True
     filtros_pre_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pre_busca_possiveis})
@@ -62,12 +62,12 @@ class FormParser:
         config.tipo_localizacao = tipo_localizacao
         match (tipo_localizacao):
             case "localizacao_atual":
-                print(resposta_form.latitude, resposta_form.longitude)
+
                 if (resposta_form.latitude is None or 
                     resposta_form.longitude is None):
                     raise ValueError("Os campos 'latitude' e 'longitude' são obrigatórios quando 'tipo_localizacao' é 'localizacao_atual'.")
 
-                config.campus_localizacao = {
+                config.campos_localizacao = {
                     "latitude": int(resposta_form.latitude),
                     "longitude": int(resposta_form.longitude)
                 }
@@ -78,7 +78,7 @@ class FormParser:
                 if not resposta_form.cep:
                     raise ValueError("O campo 'cep' é obrigatório quando 'tipo_localizacao' é 'cep'.")
 
-                config.campus_localizacao = {
+                config.campos_localizacao = {
                     "cep": resposta_form.cep
                 }
 
@@ -87,7 +87,7 @@ class FormParser:
                     not resposta_form.estado):
                     raise ValueError("Os campos 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao' é 'cidade'.")
 
-                config.campus_localizacao = {
+                config.campos_localizacao = {
                     "cidade": resposta_form.cidade,
                     "estado": resposta_form.estado
                 }
@@ -100,7 +100,7 @@ class FormParser:
                     not resposta_form.estado):
                     raise ValueError("Os campos 'logradouro', 'numero', 'bairro', 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao' é 'endereco'.")
 
-                config.campus_localizacao = {
+                config.campos_localizacao = {
                     "logradouro": resposta_form.logradouro,
                     "numero": resposta_form.numero,
                     "bairro": resposta_form.bairro,

@@ -9,5 +9,4 @@ router = APIRouter(
 
 @router.post("/buscar")
 async def buscar_estabelecimentos(form_data: form.RespostaForm):
-    config = FachadaPesquisa.processar_formulario(form_data)
-    return {"message": "Configuração de busca processada com sucesso.", "config": config.__dict__}
+    return FachadaPesquisa.processar_formulario(form_data)

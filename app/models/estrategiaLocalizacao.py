@@ -38,7 +38,7 @@ class LocalizadorCep(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        cep = self.config.campus_localizacao["cep"]
+        cep = self.config.campos_localizacao["cep"]
 
         response = self._request(cep)
         coords = AdapterBrasilAPI.parse(response)
@@ -68,11 +68,11 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        logradouro = self.config.campus_localizacao["logradouro"]
-        numero = self.config.campus_localizacao["numero"]
-        bairro = self.config.campus_localizacao["bairro"]
-        cidade = self.config.campus_localizacao["cidade"]
-        estado = self.config.campus_localizacao["estado"]
+        logradouro = self.config.campos_localizacao["logradouro"]
+        numero = self.config.campos_localizacao["numero"]
+        bairro = self.config.campos_localizacao["bairro"]
+        cidade = self.config.campos_localizacao["cidade"]
+        estado = self.config.campos_localizacao["estado"]
         search = ", ".join(str(p) for p in [logradouro, numero, bairro, cidade, estado] if p)
 
         response = self._request(search)
