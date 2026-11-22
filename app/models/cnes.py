@@ -4,15 +4,7 @@ from typing import TypedDict, Any
 
 # hehe
 class Estabelecimento(TypedDict):
-    codigo_cnes: int
-    numero_cnpj_entidade: str
-    nome_razao_social: str
     nome_fantasia: str
-    natureza_organizacao_entidade: Any
-    tipo_gestao: str
-    descricao_nivel_hierarquia: Any
-    descricao_esfera_administrativa: str
-    codigo_tipo_unidade: int
     codigo_cep_estabelecimento: str
     endereco_estabelecimento: str
     numero_estabelecimento: str
@@ -20,27 +12,14 @@ class Estabelecimento(TypedDict):
     numero_telefone_estabelecimento: str
     latitude_estabelecimento_decimo_grau: float
     longitude_estabelecimento_decimo_grau: float
-    endereco_email_estabelecimento: str
-    numero_cnpj: Any
-    codigo_identificador_turno_atendimento: str
     descricao_turno_atendimento: str
     estabelecimento_faz_atendimento_ambulatorial_sus: str
-    codigo_estabelecimento_saude: str
-    codigo_uf: int
-    codigo_municipio: int
-    descricao_natureza_juridica_estabelecimento: str
-    codigo_motivo_desabilitacao_estabelecimento: Any
     estabelecimento_possui_centro_cirurgico: int
     estabelecimento_possui_centro_obstetrico: int
     estabelecimento_possui_centro_neonatal: int
     estabelecimento_possui_atendimento_hospitalar: int
     estabelecimento_possui_servico_apoio: int
     estabelecimento_possui_atendimento_ambulatorial: int
-    codigo_atividade_ensino_unidade: str
-    codigo_natureza_organizacao_unidade: Any
-    codigo_nivel_hierarquia_unidade: Any
-    codigo_esfera_administrativa_unidade: str
-    data_atualizacao: str
 
 
 class CnesApi:
