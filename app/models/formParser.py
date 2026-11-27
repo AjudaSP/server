@@ -1,17 +1,19 @@
-from app.schemas.form import RespostaForm
-from dataclasses import dataclass, field
-from typing import Any, Iterable, Optional, Protocol
 from app.config import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
+from app.schemas.form import RespostaForm
+
+from dataclasses import dataclass, field
+from typing import Any, Iterable, List, Optional, Protocol
 
 @dataclass
 class ConfigBusca:
     buscarCAPS : bool = False
-    tipo_localizacao : Optional[str] = None
     campos_localizacao : dict[str, Any] = field(default_factory=dict)
+    cidades_interesse: Optional[List[str]] = None
+    filtros_pos_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pos_busca_possiveis})
+    filtros_pre_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pre_busca_possiveis})
     mesma_cidade : bool = False
     precisa_localizar : bool = True
-    filtros_pre_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pre_busca_possiveis})
-    filtros_pos_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pos_busca_possiveis})
+    tipo_localizacao : Optional[str] = None
 
 class FormParser:
 
@@ -31,23 +33,24 @@ class FormParser:
         config.mesma_cidade = resposta_form.abrangencia_busca == "somente_cidade"
 
         # cidades_interesse
-        if len(resposta_form.cidades_interesse) != 1:
+        if resposta_form.cidades_interesse and len(resposta_form.cidades_interesse) != 1:
             raise ValueError("O campo 'cidades_interesse' deve conter exatamente uma cidade.")
         
         config.cidades_interesse = resposta_form.cidades_interesse
 
         # filtros
-        for filtro in resposta_form.filtros:
-            if filtro not in filtros_possiveis:
-                raise ValueError(f"Filtro inválido: {filtro}. Filtros válidos são: {filtros_possiveis}")
+        if resposta_form.filtros:
+            for filtro in resposta_form.filtros:
+                if filtro not in filtros_possiveis:
+                    raise ValueError(f"Filtro inválido: {filtro}. Filtros válidos são: {filtros_possiveis}")
 
-        # filtros_pre_busca
-        for filtro in filtros_pre_busca_possiveis:
-            config.filtros_pre_busca[filtro] = filtro in resposta_form.filtros
+            # filtros_pre_busca
+            for filtro in filtros_pre_busca_possiveis:
+                config.filtros_pre_busca[filtro] = filtro in resposta_form.filtros
 
-        # filtros_pos_busca
-        for filtro in filtros_pos_busca_possiveis:
-            config.filtros_pos_busca[filtro] = filtro in resposta_form.filtros
+            # filtros_pos_busca
+            for filtro in filtros_pos_busca_possiveis:
+                config.filtros_pos_busca[filtro] = filtro in resposta_form.filtros
 
         return config
 
@@ -68,8 +71,8 @@ class FormParser:
                     raise ValueError("Os campos 'latitude' e 'longitude' são obrigatórios quando 'tipo_localizacao' é 'localizacao_atual'.")
 
                 config.campos_localizacao = {
-                    "latitude": int(resposta_form.latitude),
-                    "longitude": int(resposta_form.longitude)
+                    "latitude": float(resposta_form.latitude),
+                    "longitude": float(resposta_form.longitude)
                 }
 
                 config.precisa_localizar = False

@@ -1,8 +1,9 @@
-from app.models.formParser import ConfigBusca
+from app.models.estabelecimento import Estabelecimento
 import app.models.estrategiaLocalizacao as localizacao
-from app.models.fachadaPreBusca import FachadaPreBusca
-from app.models.pesquisador import Pesquisador
 from app.models.fachadaPosBusca import FachadaPosBusca
+from app.models.fachadaPreBusca import FachadaPreBusca
+from app.models.formParser import ConfigBusca
+from app.models.pesquisador import Pesquisador
 
 class ImpossivelLocalizar(Exception):
     """As informações fornecidas não foram suficientes para localizar o usuário."""
@@ -12,7 +13,7 @@ class MediadorPesquisa:
     def __init__(self, config: ConfigBusca):
         self.config = config
 
-    def localizar(self):
+    def localizar(self) -> tuple[float, float]:
         match self.config.tipo_localizacao:
             case "localizacao_atual":
                 return (self.config.campos_localizacao["latitude"], self.config.campos_localizacao["longitude"])
@@ -24,17 +25,16 @@ class MediadorPesquisa:
                 return localizador.localizar()
             case "cidade":
                 raise ImpossivelLocalizar("Não é possível localizar a cidade fornecida.")
+            case _:
+                raise ImpossivelLocalizar("Não é possível localizar a cidade fornecida.")
+                
 
-    def pesquisar(self):
-
-        # Localizar o usuário, se necessário
-        latitude, longitude = 0, 0
+    def pesquisar(self) -> list[Estabelecimento]:
 
         if self.config.precisa_localizar:
             latitude, longitude = self.localizar()
-
-        self.config.campos_localizacao["latitude"] = latitude
-        self.config.campos_localizacao["longitude"] = longitude
+            self.config.campos_localizacao["latitude"] = latitude
+            self.config.campos_localizacao["longitude"] = longitude
 
         # Pré-busca
         query = FachadaPreBusca(self.config).filtrar()
