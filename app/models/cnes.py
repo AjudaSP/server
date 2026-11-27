@@ -7,7 +7,13 @@ class CnesApi:
     base_url = "https://apidadosabertos.saude.gov.br/cnes"
    
     @staticmethod
-    def request(tipo_de_unidade: int, codigo_municipio: int, limit: int = 20, offset: int = 0):
+    def request(
+            tipo_de_unidade: int,
+            codigo_municipio: int,
+            filtros: dict,
+            limit: int = 20,
+            offset: int = 0
+            ):
         response = requests.get(
             f"{CnesApi.base_url}/estabelecimentos",
             params={
@@ -15,33 +21,27 @@ class CnesApi:
                 "codigo_municipio": codigo_municipio,
                 "limit": limit,
                 "offset": offset,
+                **filtros,
             },
         )
 
         response.raise_for_status()
         return response
 
-class CnesApiAdapter:
-    # To forcando um pouco a barra usando Adapter aqui mas
-    # eu aprendi e agora quero usar eh nois
-
-    # Basicamente o endpoint /cnes/estabelecimentos aparenta limitar a resposta
-    # a 20 estabelecimentos por requisicao, mesmo mudando o parametro 'limit'
-
-    # Uma ideia seria realizar varias requisicoes com paginacao diferente
-    # e concatenar as respostas
-
-    # Ate agora nao levei rate limit, entao talvez essa seja a boa
-
+class PaginadorCnesApi:
     @staticmethod
-    def request(tipo_de_unidade: int, codigo_municipio: int):
+    def request(
+            tipo_de_unidade: int,
+            codigo_municipio: int,
+            filtros: dict = {}
+            ):
         offset = 0
         estabelecimentos = []
         while True:
             print(f"Página {int(offset/20 + 1)}")
-            response = CnesApi.request(tipo_de_unidade, codigo_municipio.__str__()[:6], limit=20, offset=offset)
+            response = CnesApi.request(tipo_de_unidade, int(str(codigo_municipio)[:6]), filtros, limit=20, offset=offset)
 
-            CnesApiAdapter.json_concat(estabelecimentos, response)
+            PaginadorCnesApi.json_concat(estabelecimentos, response)
 
             # Para quando estamos na ou passamos da ultima pagina
             if (len(response.json()['estabelecimentos'])) < 20:
