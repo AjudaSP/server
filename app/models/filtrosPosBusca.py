@@ -1,10 +1,14 @@
 from abc import ABC, abstractmethod
 from app.models.estabelecimento import Estabelecimento
+from app.models.formParser import ConfigBusca
+import app.models.config as config
+
+from math import radians, sin, cos, sqrt, atan2
 
 class TemplateFiltroBusca(ABC):
 
     @abstractmethod
-    def filtrar(self) -> list[Estabelecimento]:
+    def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
         pass
 
 class FiltroBase(TemplateFiltroBusca):
@@ -12,7 +16,7 @@ class FiltroBase(TemplateFiltroBusca):
     def __init__(self, estabelecimentos: list[Estabelecimento]):
         self.estabelecimentos = estabelecimentos
 
-    def filtrar(self) -> list[Estabelecimento]:
+    def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
         return self.estabelecimentos
 
 class DecoratorFiltro(TemplateFiltroBusca):
@@ -22,10 +26,38 @@ class DecoratorFiltro(TemplateFiltroBusca):
 
 class FiltroEstabelecimentosProximos(DecoratorFiltro):
 
-    def filtrar(self) -> list[Estabelecimento]:
-        estabelecimentos = self.filtro.filtrar()
+    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(configBusca)
 
-        estabelecimentos_filtrados = estabelecimentos
+        estabelecimentos_filtrados = []
+        user_latitude = configBusca.campos_localizacao["latitude"]
+        user_longitude = configBusca.campos_localizacao["longitude"]
+        max_distance_km = config.distancia_maxima_estabelecimentos_proximos()
 
-        # Apply proximity filtering here
+        earth_radius_km = 6371
+
+        for estabelecimento in estabelecimentos:
+            estabelecimento_latitude = estabelecimento.latitude_estabelecimento_decimo_grau
+            estabelecimento_longitude = estabelecimento.longitude_estabelecimento_decimo_grau
+
+            lat1 = radians(user_latitude)
+            lon1 = radians(user_longitude)
+            lat2 = radians(estabelecimento_latitude)
+            lon2 = radians(estabelecimento_longitude)
+
+            delta_lat = lat2 - lat1
+            delta_lon = lon2 - lon1
+
+            a = (
+                sin(delta_lat / 2) ** 2
+                + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
+            )
+
+            c = 2 * atan2(sqrt(a), sqrt(1 - a))
+
+            distance_km = earth_radius_km * c
+
+            if distance_km <= max_distance_km:
+                estabelecimentos_filtrados.append(estabelecimento)
+
         return estabelecimentos_filtrados
