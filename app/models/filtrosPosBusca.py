@@ -37,8 +37,8 @@ class FiltroEstabelecimentosProximos(DecoratorFiltro):
         earth_radius_km = 6371
 
         for estabelecimento in estabelecimentos:
-            estabelecimento_latitude = estabelecimento.latitude_estabelecimento_decimo_grau
-            estabelecimento_longitude = estabelecimento.longitude_estabelecimento_decimo_grau
+            estabelecimento_latitude = estabelecimento["latitude_estabelecimento_decimo_grau"]
+            estabelecimento_longitude = estabelecimento["longitude_estabelecimento_decimo_grau"]
 
             lat1 = radians(user_latitude)
             lon1 = radians(user_longitude)

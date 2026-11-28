@@ -1,7 +1,7 @@
 from app.models.formParser import ConfigBusca
 
 class Pesquisador:
-    def __init__(self, config : ConfigBusca, query : str):
+    def __init__(self, config : ConfigBusca, query : dict):
         self.config = config
         self.query = query
 

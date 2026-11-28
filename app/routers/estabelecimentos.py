@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.models.cnes import CnesApiAdapter
+from app.models.cnes import PaginadorCnesApi
 from app.models.ibge import IBGEApi
 
 router = APIRouter(
@@ -13,4 +13,4 @@ async def get_municipios(uf : str):
 
 @router.get("/estabelecimentos")
 async def get_estabelecimentos(tipo_unidade : int, cidade : int):
-    return CnesApiAdapter.request(tipo_unidade, cidade)
+    return PaginadorCnesApi.request(tipo_unidade, cidade)
