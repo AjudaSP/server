@@ -24,4 +24,4 @@ class FachadaPosBusca:
             if ativo:
                 filtro = mapa_filtros[key](filtro)
 
-        return filtro.filtrar()
+        return filtro.filtrar(self.config)
