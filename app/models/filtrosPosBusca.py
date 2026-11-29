@@ -61,3 +61,17 @@ class FiltroEstabelecimentosProximos(DecoratorFiltro):
                 estabelecimentos_filtrados.append(estabelecimento)
 
         return estabelecimentos_filtrados
+
+class FiltroAtendimentoSUS(DecoratorFiltro):
+
+    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(configBusca)
+        return [e for e in estabelecimentos
+                if e["estabelecimento_faz_atendimento_ambulatorial_sus"] == "SIM"]
+
+class FiltroAtendimento24Horas(DecoratorFiltro):
+
+    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(configBusca)
+        return [e for e in estabelecimentos
+                if "24 HORAS" in (e["descricao_turno_atendimento"] or "")]

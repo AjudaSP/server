@@ -4,6 +4,9 @@ import app.models.filtrosPosBusca as fpb
 
 mapa_filtros = {
     "estabelecimentos_proximos": fpb.FiltroEstabelecimentosProximos,
+    "atendimento_24_horas": fpb.FiltroAtendimento24Horas,
+    "atendimento_sus": fpb.FiltroAtendimentoSUS,
+    "atendimento_gratuito": fpb.FiltroAtendimentoSUS,
 }
 
 class FachadaPosBusca:
