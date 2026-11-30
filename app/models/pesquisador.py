@@ -12,15 +12,18 @@ class Pesquisador:
 
         dados = PaginadorCnesApi.request(**self.query)
 
-        campos_estabelecimento = Estabelecimento.__annotations__.keys()
+        campos = set(Estabelecimento.__annotations__)
 
-        estabelecimentos: list[Estabelecimento] = [
-            Estabelecimento(**{
+        resultado = []
+
+        for estabelecimento in dados["estabelecimentos"]:
+
+            filtrado = {
                 chave: valor
-                for chave, valor in dados_estabelecimento.items()
-                if chave in campos_estabelecimento
-            })
-            for dados_estabelecimento in dados['estabelecimentos']
-        ]
+                for chave, valor in estabelecimento.items()
+                if chave in campos
+            }
 
-        return estabelecimentos
+            resultado.append(filtrado)
+
+        return resultado

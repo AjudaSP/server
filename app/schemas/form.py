@@ -31,8 +31,8 @@ class RespostaForm(BaseModel):
     logradouro: Optional[str] = None
     numero: Optional[str] = None
     bairro: Optional[str] = None
-    cidade: str
-    estado: str
+    cidade: Optional[str] = None
+    estado: Optional[str] = None
 
     latitude: Optional[float] = None
     longitude: Optional[float] = None

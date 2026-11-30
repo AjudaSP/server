@@ -8,11 +8,11 @@ from typing import Any, Iterable, List, Optional, Protocol
 class ConfigBusca:
     buscarCAPS : bool = False
     campos_localizacao : dict[str, Any] = field(default_factory=dict)
-    cidades_interesse: Optional[List[str]] = None
+    # cidades_interesse: Optional[List[tuple]] = None
     filtros_pos_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pos_busca_possiveis})
     filtros_pre_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pre_busca_possiveis})
     mesma_cidade : bool = False
-    precisa_localizar : bool = True
+    precisa_localizar_posicao : bool = False
     tipo_localizacao : Optional[str] = None
 
 class FormParser:
@@ -23,7 +23,7 @@ class FormParser:
         config = ConfigBusca()
 
         # tipo_ajuda
-        if resposta_form.tipo_ajuda == "emergencial":
+        if resposta_form.tipo_ajuda != "emergencial":
             config.buscarCAPS = True
 
         # tipo_localizacao
@@ -33,24 +33,38 @@ class FormParser:
         config.mesma_cidade = resposta_form.abrangencia_busca == "somente_cidade"
 
         # cidades_interesse
-        if resposta_form.cidades_interesse and len(resposta_form.cidades_interesse) != 1:
-            raise ValueError("O campo 'cidades_interesse' deve conter exatamente uma cidade.")
-        
-        config.cidades_interesse = resposta_form.cidades_interesse
+        # if resposta_form.cidades_interesse and len(resposta_form.cidades_interesse) != 1:
+        #    raise ValueError("O campo 'cidades_interesse' deve conter exatamente uma cidade.")
+        #
+        # config.cidades_interesse = resposta_form.cidades_interesse
 
         # filtros
-        if resposta_form.filtros:
-            for filtro in resposta_form.filtros:
-                if filtro not in filtros_possiveis:
-                    raise ValueError(f"Filtro inválido: {filtro}. Filtros válidos são: {filtros_possiveis}")
+        config = FormParser.parse_filtros(resposta_form, config)
+        return config
 
-            # filtros_pre_busca
-            for filtro in filtros_pre_busca_possiveis:
-                config.filtros_pre_busca[filtro] = filtro in resposta_form.filtros
+    @staticmethod
+    def parse_filtros(resposta_form: RespostaForm, config: ConfigBusca) -> ConfigBusca:
 
-            # filtros_pos_busca
-            for filtro in filtros_pos_busca_possiveis:
-                config.filtros_pos_busca[filtro] = filtro in resposta_form.filtros
+        if not resposta_form.filtros:
+            return config
+
+        # filtros
+        for filtro in resposta_form.filtros:
+            if filtro not in filtros_possiveis:
+                raise ValueError(f"Filtro inválido: {filtro}. Filtros válidos são: {filtros_possiveis}")
+
+        # filtros_pre_busca
+        for filtro in filtros_pre_busca_possiveis:
+            config.filtros_pre_busca[filtro] = filtro in resposta_form.filtros
+
+        # filtros_pos_busca
+        for filtro in filtros_pos_busca_possiveis:
+
+            if filtro in resposta_form.filtros:
+                config.filtros_pos_busca[filtro] = True
+
+                if filtro == "estabelecimentos_proximos":
+                    config.precisa_localizar_posicao = True
 
         return config
 
@@ -75,7 +89,7 @@ class FormParser:
                     "longitude": float(resposta_form.longitude)
                 }
 
-                config.precisa_localizar = False
+                config.precisa_localizar_posicao = False
             
             case "cep":
                 if not resposta_form.cep:
@@ -96,8 +110,7 @@ class FormParser:
                 }
 
             case "endereco":
-                if (not resposta_form.logradouro or 
-                    not resposta_form.numero or 
+                if (not resposta_form.numero or 
                     not resposta_form.bairro or 
                     not resposta_form.cidade or 
                     not resposta_form.estado):

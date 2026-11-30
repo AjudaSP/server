@@ -5,13 +5,13 @@ import app.models.config as config
 
 from math import radians, sin, cos, sqrt, atan2
 
-class TemplateFiltroBusca(ABC):
+class InterfaceFiltro(ABC):
 
     @abstractmethod
     def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
         pass
 
-class FiltroBase(TemplateFiltroBusca):
+class FiltroBase(InterfaceFiltro):
 
     def __init__(self, estabelecimentos: list[Estabelecimento]):
         self.estabelecimentos = estabelecimentos
@@ -19,9 +19,9 @@ class FiltroBase(TemplateFiltroBusca):
     def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
         return self.estabelecimentos
 
-class DecoratorFiltro(TemplateFiltroBusca):
+class DecoratorFiltro(InterfaceFiltro):
 
-    def __init__(self, filtro: TemplateFiltroBusca):
+    def __init__(self, filtro: InterfaceFiltro):
         self.filtro = filtro
 
 class FiltroEstabelecimentosProximos(DecoratorFiltro):

@@ -10,7 +10,7 @@ class CnesApi:
     def request(
             tipo_de_unidade: int,
             codigo_municipio: int,
-            filtros: dict,
+            filtros: dict | None = None,
             limit: int = 20,
             offset: int = 0
             ):
