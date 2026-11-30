@@ -12,18 +12,18 @@ class FabricaLocalizadorCidade:
     def criar_localizador(self) -> localizacao.EstrategiaLocalizacao:
         estrategia = None
 
-        match self.config.tipo_localizacao:
+        match self.config.tipo_localizacao_usuario:
             case "localizacao_atual":
-                estrategia = localizacao.LocalizadorLatLon(self.config)
+                estrategia = localizacao.LocalizadorLatLon(self.config.campos_localizacao_usuario)
             
             case "cep":
-                estrategia = localizacao.LocalizadorCep(self.config)
+                estrategia = localizacao.LocalizadorCep(self.config.campos_localizacao_usuario)
 
             case "endereco":
-                estrategia = localizacao.LocalizadorCidade(self.config)
+                estrategia = localizacao.LocalizadorCidade(self.config.campos_localizacao_usuario)
 
             case "cidade":
-                estrategia = localizacao.LocalizadorCidade(self.config)
+                estrategia = localizacao.LocalizadorCidade(self.config.campos_localizacao_usuario)
             
             case _:
                 raise ImpossivelLocalizarCidade("Não é possível localizar a cidade fornecida.")

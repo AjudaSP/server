@@ -13,7 +13,7 @@ filtros_pos_busca_possiveis = [
 filtros_possiveis = filtros_pre_busca_possiveis + filtros_pos_busca_possiveis
 
 
-MAX_DISTANCE_CLOSE_ESTABLISHMENTS_KM = 5000
+MAX_DISTANCE_CLOSE_ESTABLISHMENTS_KM = 5
 
 def distancia_maxima_estabelecimentos_proximos():
     return MAX_DISTANCE_CLOSE_ESTABLISHMENTS_KM

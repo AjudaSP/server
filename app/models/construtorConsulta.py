@@ -11,17 +11,22 @@ class ConstrutorConsulta:
         self.config = config
 
     def construir(self) -> dict:
-        query = {
-            "tipo_de_unidade": self.mapear_centros(),
-            "codigo_municipio": self.config.campos_localizacao["codigoCidade"],
-            "filtros": {}
-        }
+        queries = []
 
-        for key, ativo in self.config.filtros_pre_busca.items():
-            if ativo:
-                query["filtros"].update(mapa_filtros[key])
+        for _, _, codigo in self.config.cidades_interesse:
+            query = {
+                "tipo_de_unidade": self.mapear_centros(),
+                "codigo_municipio": codigo,
+                "filtros": {}
+            }
 
-        return query
+            for key, ativo in self.config.filtros_pre_busca.items():
+                if ativo:
+                    query["filtros"].update(mapa_filtros[key])
+
+            queries.append(query)
+
+        return queries
 
     def mapear_centros(self):
         tipo = self.config.buscarCAPS

@@ -23,7 +23,7 @@ class EstrategiaLocalizacao(ABC):
         self.config = config
 
     @abstractmethod
-    def localizar(self) -> tuple[float, float]:
+    def localizar(self) -> list[float, float]:
         pass
 
 class LocalizadorLatLon(EstrategiaLocalizacao):
@@ -32,8 +32,8 @@ class LocalizadorLatLon(EstrategiaLocalizacao):
         self.config = config
 
     @abstractmethod
-    def localizar(self) -> tuple[float, float]:
-        return (self.config.campos_localizacao["latitude"], self.config.campos_localizacao["longitude"])
+    def localizar(self) -> list[float, float]:
+        return (self.config.campos_localizacao_usuario["latitude"], self.config.campos_localizacao_usuario["longitude"])
 
 
 class LocalizadorCep(EstrategiaLocalizacao):
@@ -47,7 +47,7 @@ class LocalizadorCep(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        cep = self.config.campos_localizacao["cep"]
+        cep = self.config.campos_localizacao_usuario["cep"]
 
         response = self._request(cep)
         coords = AdapterBrasilAPI.parse(response)
@@ -77,11 +77,11 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        logradouro = self.config.campos_localizacao["logradouro"]
-        numero = self.config.campos_localizacao["numero"]
-        bairro = self.config.campos_localizacao["bairro"]
-        cidade = self.config.campos_localizacao["cidade"]
-        estado = self.config.campos_localizacao["estado"]
+        logradouro = self.config.campos_localizacao_usuario["logradouro"]
+        numero = self.config.campos_localizacao_usuario["numero"]
+        bairro = self.config.campos_localizacao_usuario["bairro"]
+        cidade = self.config.campos_localizacao_usuario["cidade"]
+        estado = self.config.campos_localizacao_usuario["estado"]
         search = ", ".join(str(p) for p in [logradouro, numero, bairro, cidade, estado] if p)
 
         response = self._request(search)
@@ -92,7 +92,7 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
 class AdapterBrasilAPI:
     
     @staticmethod
-    def parse(response: requests.Response) -> tuple[float, float]:
+    def parse(response: requests.Response) -> list[float, float]:
         try:
             response_json = response.json()
             latitude = float(response_json['location']['coordinates']['latitude'])
@@ -105,7 +105,7 @@ class AdapterBrasilAPI:
 class AdapterNominatimAPI:
     
     @staticmethod
-    def parse(response: requests.Response) -> tuple[float, float]:
+    def parse(response: requests.Response) -> list[float, float]:
         try:
             response_json = response.json()
             latitude = float(response_json[0]['lat'])

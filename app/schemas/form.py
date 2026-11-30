@@ -20,7 +20,7 @@ class RespostaForm(BaseModel):
     ]
 
     # Etapa 2 — Localização
-    tipo_localizacao: Literal[
+    tipo_localizacao_usuario: Literal[
         "localizacao_atual",
         "cep",
         "endereco",
@@ -33,7 +33,6 @@ class RespostaForm(BaseModel):
     bairro: Optional[str] = None
     cidade: Optional[str] = None
     estado: Optional[str] = None
-
     latitude: Optional[float] = None
     longitude: Optional[float] = None
 
@@ -43,7 +42,7 @@ class RespostaForm(BaseModel):
         "outras_cidades"
     ]
 
-    cidades_interesse: Optional[List[str]] = None
+    cidades_interesse: Optional[List[list[str, str]]] = None
 
     # Etapa 4 — Filtros e preferências
     filtros: Optional[List[

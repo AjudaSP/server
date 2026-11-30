@@ -38,7 +38,7 @@ class PaginadorCnesApi:
         offset = 0
         estabelecimentos = []
         while True:
-            print(f"Página {int(offset/20 + 1)}")
+            # print(f"Página {int(offset/20 + 1)}")
             response = CnesApi.request(tipo_de_unidade, int(str(codigo_municipio)[:6]), filtros, limit=20, offset=offset)
 
             PaginadorCnesApi.json_concat(estabelecimentos, response)

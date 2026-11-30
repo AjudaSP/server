@@ -12,7 +12,7 @@ class FabricaLocalizador:
     def criar_localizador(self) -> localizacao.EstrategiaLocalizacao:
         estrategia = None
 
-        match self.config.tipo_localizacao:
+        match self.config.tipo_localizacao_usuario:
             case "localizacao_atual":
                 estrategia = localizacao.LocalizadorLatLon(self.config)
             

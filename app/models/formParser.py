@@ -1,4 +1,4 @@
-from app.config import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
+from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
 from app.schemas.form import RespostaForm
 
 from dataclasses import dataclass, field
@@ -7,13 +7,12 @@ from typing import Any, Iterable, List, Optional, Protocol
 @dataclass
 class ConfigBusca:
     buscarCAPS : bool = False
-    campos_localizacao : dict[str, Any] = field(default_factory=dict)
-    # cidades_interesse: Optional[List[tuple]] = None
+    campos_localizacao_usuario : dict[str, Any] = field(default_factory=dict)
     filtros_pos_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pos_busca_possiveis})
     filtros_pre_busca : dict[str, bool] = field(default_factory=lambda: {filtro: False for filtro in filtros_pre_busca_possiveis})
-    mesma_cidade : bool = False
-    precisa_localizar_posicao : bool = False
-    tipo_localizacao : Optional[str] = None
+    cidades_interesse: list[list[str, str, str | None]] = field(default_factory=list)
+    precisa_localizar_usuario : bool = False
+    tipo_localizacao_usuario : Optional[str] = None
 
 class FormParser:
 
@@ -26,17 +25,13 @@ class FormParser:
         if resposta_form.tipo_ajuda != "emergencial":
             config.buscarCAPS = True
 
-        # tipo_localizacao
+        # tipo_localizacao_usuario
         config = FormParser.parse_localizacao(resposta_form, config)
 
         # mesma_cidade
-        config.mesma_cidade = resposta_form.abrangencia_busca == "somente_cidade"
-
-        # cidades_interesse
-        # if resposta_form.cidades_interesse and len(resposta_form.cidades_interesse) != 1:
-        #    raise ValueError("O campo 'cidades_interesse' deve conter exatamente uma cidade.")
-        #
-        # config.cidades_interesse = resposta_form.cidades_interesse
+        if resposta_form.abrangencia_busca != "somente_cidade":
+            for (cidade, estado) in resposta_form.cidades_interesse:
+                config.cidades_interesse.append([cidade, estado, None]) 
 
         # filtros
         config = FormParser.parse_filtros(resposta_form, config)
@@ -64,27 +59,27 @@ class FormParser:
                 config.filtros_pos_busca[filtro] = True
 
                 if filtro == "estabelecimentos_proximos":
-                    config.precisa_localizar_posicao = True
+                    config.precisa_localizar_usuario = True
 
         return config
 
     @staticmethod
     def parse_localizacao(resposta_form: RespostaForm, config: ConfigBusca) -> ConfigBusca:
 
-        # tipo_localizacao
-        tipo_localizacao = resposta_form.tipo_localizacao
-        if not(tipo_localizacao):
-            raise ValueError("O campo 'tipo_localizacao' é obrigatório.")
+        # tipo_localizacao_usuario
+        tipo_localizacao_usuario = resposta_form.tipo_localizacao_usuario
+        if not(tipo_localizacao_usuario):
+            raise ValueError("O campo 'tipo_localizacao_usuario' é obrigatório.")
 
-        config.tipo_localizacao = tipo_localizacao
-        match (tipo_localizacao):
+        config.tipo_localizacao_usuario = tipo_localizacao_usuario
+        match (tipo_localizacao_usuario):
             case "localizacao_atual":
 
                 if (resposta_form.latitude is None or 
                     resposta_form.longitude is None):
-                    raise ValueError("Os campos 'latitude' e 'longitude' são obrigatórios quando 'tipo_localizacao' é 'localizacao_atual'.")
+                    raise ValueError("Os campos 'latitude' e 'longitude' são obrigatórios quando 'tipo_localizacao_usuario' é 'localizacao_atual'.")
 
-                config.campos_localizacao = {
+                config.campos_localizacao_usuario = {
                     "latitude": float(resposta_form.latitude),
                     "longitude": float(resposta_form.longitude)
                 }
@@ -93,18 +88,18 @@ class FormParser:
             
             case "cep":
                 if not resposta_form.cep:
-                    raise ValueError("O campo 'cep' é obrigatório quando 'tipo_localizacao' é 'cep'.")
+                    raise ValueError("O campo 'cep' é obrigatório quando 'tipo_localizacao_usuario' é 'cep'.")
 
-                config.campos_localizacao = {
+                config.campos_localizacao_usuario = {
                     "cep": resposta_form.cep
                 }
 
             case "cidade":
                 if (not resposta_form.cidade or 
                     not resposta_form.estado):
-                    raise ValueError("Os campos 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao' é 'cidade'.")
+                    raise ValueError("Os campos 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao_usuario' é 'cidade'.")
 
-                config.campos_localizacao = {
+                config.campos_localizacao_usuario = {
                     "cidade": resposta_form.cidade,
                     "estado": resposta_form.estado
                 }
@@ -114,9 +109,9 @@ class FormParser:
                     not resposta_form.bairro or 
                     not resposta_form.cidade or 
                     not resposta_form.estado):
-                    raise ValueError("Os campos 'logradouro', 'numero', 'bairro', 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao' é 'endereco'.")
+                    raise ValueError("Os campos 'logradouro', 'numero', 'bairro', 'cidade' e 'estado' são obrigatórios quando 'tipo_localizacao_usuario' é 'endereco'.")
 
-                config.campos_localizacao = {
+                config.campos_localizacao_usuario = {
                     "logradouro": resposta_form.logradouro,
                     "numero": resposta_form.numero,
                     "bairro": resposta_form.bairro,
@@ -125,6 +120,6 @@ class FormParser:
                 }
             
             case _:
-                raise ValueError(f"Valor inválido para 'tipo_localizacao': {tipo_localizacao}")
+                raise ValueError(f"Valor inválido para 'tipo_localizacao_usuario': {tipo_localizacao_usuario}")
 
         return config

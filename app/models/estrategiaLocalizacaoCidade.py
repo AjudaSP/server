@@ -32,17 +32,14 @@ def normalize(text):
 
 class EstrategiaLocalizacao(ABC):
 
-    def __init__(self, config: ConfigBusca):
-        self.config = config
+    def __init__(self, config: dict):
+        self.dados = config
 
     @abstractmethod
     def localizar(self) -> int:
         pass
 
 class LocalizadorLatLon(EstrategiaLocalizacao):
-
-    def __init__(self, config: ConfigBusca):
-        self.config = config
 
     @abstractmethod
     def localizar(self) -> int:
@@ -59,7 +56,7 @@ class LocalizadorCep(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        cep = self.config.campos_localizacao["cep"]
+        cep = self.dados["cep"]
 
         response = self._request(cep)
         codigoCidade = AdapterBrasilAPI.parse(response)
@@ -69,8 +66,8 @@ class LocalizadorCep(EstrategiaLocalizacao):
 class LocalizadorCidade(EstrategiaLocalizacao):
 
     def localizar(self):
-        cidade = self.config.campos_localizacao["cidade"]
-        estado = self.config.campos_localizacao["estado"]
+        cidade = self.dados["cidade"]
+        estado = self.dados["estado"]
 
         response = IBGEApi.request_uf(estado)
 

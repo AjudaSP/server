@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from app.models.estabelecimento import Estabelecimento
 from app.models.formParser import ConfigBusca
-import app.models.config as config
+import app.models.settings as settings
 
 from math import radians, sin, cos, sqrt, atan2
 
@@ -30,15 +30,17 @@ class FiltroEstabelecimentosProximos(DecoratorFiltro):
         estabelecimentos = self.filtro.filtrar(configBusca)
 
         estabelecimentos_filtrados = []
-        user_latitude = configBusca.campos_localizacao["latitude"]
-        user_longitude = configBusca.campos_localizacao["longitude"]
-        max_distance_km = config.distancia_maxima_estabelecimentos_proximos()
+        user_latitude = configBusca.campos_localizacao_usuario["latitude"]
+        user_longitude = configBusca.campos_localizacao_usuario["longitude"]
+        max_distance_km = settings.distancia_maxima_estabelecimentos_proximos()
 
         earth_radius_km = 6371
 
         for estabelecimento in estabelecimentos:
             estabelecimento_latitude = estabelecimento["latitude_estabelecimento_decimo_grau"]
             estabelecimento_longitude = estabelecimento["longitude_estabelecimento_decimo_grau"]
+
+            if not estabelecimento_longitude or not estabelecimento_latitude: continue
 
             lat1 = radians(user_latitude)
             lon1 = radians(user_longitude)
