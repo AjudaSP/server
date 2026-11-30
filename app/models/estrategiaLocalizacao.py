@@ -26,6 +26,15 @@ class EstrategiaLocalizacao(ABC):
     def localizar(self) -> tuple[float, float]:
         pass
 
+class LocalizadorLatLon(EstrategiaLocalizacao):
+
+    def __init__(self, config: ConfigBusca):
+        self.config = config
+
+    @abstractmethod
+    def localizar(self) -> tuple[float, float]:
+        return (self.config.campos_localizacao["latitude"], self.config.campos_localizacao["longitude"])
+
 
 class LocalizadorCep(EstrategiaLocalizacao):
     base_url = "https://brasilapi.com.br/api/cep/v2"

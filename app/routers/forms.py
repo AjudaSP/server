@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from app.schemas import form
-from app.models.fachadaPesquisa import FachadaPesquisa
+from app.models.formParser import FormParser
+from app.models.orquestradorPesquisa import OrquestradorPesquisa
 
 router = APIRouter(
     prefix="/forms",
@@ -9,4 +10,6 @@ router = APIRouter(
 
 @router.post("/buscar")
 async def buscar_estabelecimentos(form_data: form.RespostaForm):
-    return FachadaPesquisa.processar_formulario(form_data)
+    config = FormParser.parse(form_data)
+    orquestrador = OrquestradorPesquisa(config)
+    return orquestrador.pesquisar()
