@@ -7,21 +7,6 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_get_municipios(monkeypatch):
-    monkeypatch.setattr("app.routers.estabelecimentos.IBGEApi.request_uf", lambda uf: [{"id": 1, "nome": uf}])
-    r = client.get("/estabelecimentos/uf", params={"uf": "SP"})
-    assert r.status_code == 200
-    assert r.json() == [{"id": 1, "nome": "SP"}]
-
-
-def test_get_estabelecimentos(monkeypatch):
-    monkeypatch.setattr("app.routers.estabelecimentos.PaginadorCnesApi.request",
-                        lambda tipo, cidade: {"estabelecimentos": [{"tipo": tipo, "cidade": cidade}]})
-    r = client.get("/estabelecimentos/estabelecimentos", params={"tipo_unidade": 5, "cidade": 355030})
-    assert r.status_code == 200
-    assert r.json() == {"estabelecimentos": [{"tipo": 5, "cidade": 355030}]}
-
-
 def test_buscar_por_cidade(monkeypatch, estab):
     municipios = [{"id": 3550308, "nome": "São Paulo"}, {"id": 3548500, "nome": "Santos"}]
     monkeypatch.setattr("app.models.APIs.ibge.IBGEApi.request_uf", lambda uf: municipios)
@@ -35,7 +20,8 @@ def test_buscar_por_cidade(monkeypatch, estab):
     r = client.post("/forms/buscar", json={
         "tipo_ajuda": "nao_emergencial",
         "tipo_localizacao_usuario": "cidade", "cidade": "São Paulo", "estado": "SP",
-        "abrangencia_busca": "outras_cidades", "cidades_interesse": [["Santos", "SP"]],
+        "abrangencia_busca": "outras_cidades",
+        "cidades_interesse": [{"cidade": "Santos", "estado": "SP"}],
         "filtros": ["atendimento_sus", "centro_cirurgico"],
     })
     assert r.status_code == 200

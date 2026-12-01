@@ -1,12 +1,13 @@
 import pytest
 
-from app.models.parsing.configBusca import ConfigBusca
-from app.models.parsing.formParser import FormParser
+from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.form_parser import FormParser
+from app.models.localizacaoCidade.cidade import Cidade
 
 
 def test_tipo_ajuda_define_busca_caps(form):
-    assert not FormParser.parse(form()).buscarCAPS
-    assert FormParser.parse(form(tipo_ajuda="nao_emergencial")).buscarCAPS
+    assert not FormParser.parse(form()).buscar_CAPS
+    assert FormParser.parse(form(tipo_ajuda="nao_emergencial")).buscar_CAPS
 
 
 @pytest.mark.parametrize("tipo, campos, esperado", [
@@ -36,8 +37,11 @@ def test_localizacao_incompleta(form, tipo, campos):
 
 def test_cidades_interesse(form):
     assert FormParser.parse(form()).cidades_interesse == []
-    config = FormParser.parse(form(abrangencia_busca="outras_cidades", cidades_interesse=[["Santos", "SP"]]))
-    assert config.cidades_interesse == [["Santos", "SP", None]]
+    config = FormParser.parse(form(
+        abrangencia_busca="outras_cidades",
+        cidades_interesse=[{"cidade": "Santos", "estado": "SP"}],
+    ))
+    assert config.cidades_interesse == [Cidade(cidade="Santos", estado="SP", codigo=None)]
 
 
 def test_filtros(form):

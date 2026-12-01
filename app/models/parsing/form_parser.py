@@ -1,6 +1,8 @@
 from app.schemas.form import RespostaForm
-from app.models.parsing.configBusca import ConfigBusca
+from app.models.parsing.config_busca import ConfigBusca
 from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
+from app.models.localizacaoCidade.cidade import Cidade
+from app.schemas.form import CidadeForm
 
 class FormParser:
 
@@ -11,17 +13,21 @@ class FormParser:
 
         # tipo_ajuda
         if resposta_form.tipo_ajuda != "emergencial":
-            config.set_buscarCAPS(True)
+            config.set_buscar_CAPS(True)
 
         # tipo_localizacao_usuario
         config = FormParser.parse_localizacao(resposta_form, config)
 
         # mesma_cidade
         if resposta_form.abrangencia_busca != "somente_cidade":
-            cidades = config.get_cidades_interesse()
 
-            for cidade, estado in resposta_form.cidades_interesse:
-                cidades.append([cidade, estado, None])
+            cidades : list[Cidade] = []
+            for cidade in resposta_form.cidades_interesse:
+                cidades.append(Cidade(
+                    cidade=cidade.cidade,
+                    estado=cidade.estado,
+                    codigo=None
+                ))
 
             config.set_cidades_interesse(cidades)
 
@@ -36,13 +42,11 @@ class FormParser:
         if not resposta_form.filtros:
             return config
 
-        # Validar filtros
-        for filtro in resposta_form.filtros:
-            if filtro not in filtros_possiveis:
-                raise ValueError(
-                    f"Filtro inválido: {filtro}. "
-                    f"Filtros válidos são: {filtros_possiveis}"
-                )
+        filtros_invalidos = set(resposta_form.filtros) - set(filtros_possiveis)
+        if filtros_invalidos:
+            raise ValueError(
+                f"Valor inválido para filtro: {sorted(filtros_invalidos)[0]}"
+            )
 
         # filtros_pre_busca
         filtros_pre_busca = config.get_filtros_pre_busca()

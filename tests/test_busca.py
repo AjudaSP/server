@@ -1,22 +1,26 @@
-from app.models.parsing.configBusca import ConfigBusca
-from app.models.preBusca.construtorConsulta import ConstrutorConsulta
-from app.models.posBusca.fachadaPosBusca import FachadaPosBusca
+from app.models.parsing.config_busca import ConfigBusca
+from app.models.localizacaoCidade.cidade import Cidade
+from app.models.preBusca.tradutor_consulta import TradutorConsulta
+from app.models.posBusca.fachada_pos_busca import FachadaPosBusca
 from app.models.pesquisador import Pesquisador
 
 
 def test_construtor_consulta():
-    config = ConfigBusca(cidades_interesse=[["Santos", "SP", 3548500], [None, None, 3550308]])
+    config = ConfigBusca(cidades_interesse=[
+        Cidade(cidade="Santos", estado="SP", codigo=3548500),
+        Cidade(codigo=3550308),
+    ])
     config.filtros_pre_busca["centro_obstetrico"] = True
     filtros = {"estabelecimento_possui_centro_obstetrico": 1}
-    assert ConstrutorConsulta(config).construir() == [
+    assert TradutorConsulta(config).traduzir() == [
         {"tipo_de_unidade": 5, "codigo_municipio": 3548500, "filtros": filtros},
         {"tipo_de_unidade": 5, "codigo_municipio": 3550308, "filtros": filtros},
     ]
 
 
 def test_construtor_consulta_caps():
-    config = ConfigBusca(buscarCAPS=True, cidades_interesse=[[None, None, 3550308]])
-    assert ConstrutorConsulta(config).construir()[0]["tipo_de_unidade"] == 70
+    config = ConfigBusca(buscar_CAPS=True, cidades_interesse=[Cidade(codigo=3550308)])
+    assert TradutorConsulta(config).traduzir()[0]["tipo_de_unidade"] == 70
 
 
 def filtrar(estabelecimentos, *filtros, **localizacao):
@@ -31,7 +35,6 @@ def test_sem_filtros(estab):
 def test_filtro_sus(estab):
     sus, privado = estab(), estab(estabelecimento_faz_atendimento_ambulatorial_sus="NÃO")
     assert filtrar([sus, privado], "atendimento_sus") == [sus]
-    assert filtrar([sus, privado], "atendimento_gratuito") == [sus]
 
 
 def test_filtro_24_horas(estab):

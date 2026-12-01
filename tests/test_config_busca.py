@@ -1,9 +1,10 @@
-from app.models.parsing.configBusca import ConfigBusca
+from app.models.parsing.config_busca import ConfigBusca
+from app.models.localizacaoCidade.cidade import Cidade
 
 
 def test_padroes_nao_compartilhados():
     a, b = ConfigBusca(), ConfigBusca()
-    a.append_cidade_interesse("Santos", "SP")
+    a.append_cidade_interesse(Cidade(cidade="Santos", estado="SP"))
     a.get_filtros_pos_busca()["atendimento_sus"] = True
     assert b.get_cidades_interesse() == []
     assert not b.get_filtros_pos_busca()["atendimento_sus"]
@@ -11,10 +12,13 @@ def test_padroes_nao_compartilhados():
 
 def test_cidades_interesse():
     config = ConfigBusca()
-    config.append_cidade_interesse("Santos", "SP")
-    config.append_cidade_interesse(None, None, 3550308)
+    config.append_cidade_interesse(Cidade(cidade="Santos", estado="SP"))
+    config.append_cidade_interesse(Cidade(codigo=3550308))
     config.set_codigo_cidade_interesse("Santos", "SP", 3548500)
-    assert config.get_cidades_interesse() == [["Santos", "SP", 3548500], [None, None, 3550308]]
+    assert config.get_cidades_interesse() == [
+        Cidade(cidade="Santos", estado="SP", codigo=3548500),
+        Cidade(codigo=3550308),
+    ]
 
 
 def test_latitude_longitude_usuario():

@@ -5,7 +5,7 @@ from requests.models import HTTPError
 
 from app.models.APIs.ibge import IBGEApi
 
-from app.models.APIs.geolocationService import GeolocationService, get_geolocation_service
+from app.models.APIs.geolocation_service import GeolocationService, get_geolocation_service
 
 
 TIMEOUT = 10

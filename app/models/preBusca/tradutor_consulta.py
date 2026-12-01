@@ -1,19 +1,21 @@
-from app.models.parsing.configBusca import ConfigBusca
+from app.models.parsing.config_busca import ConfigBusca
+from app.models.settings import CODIGO_HOSPITAL, CODIGO_CAPS
 
 mapa_filtros = {
     "centro_cirurgico": {"estabelecimento_possui_centro_cirurgico": 1},
     "centro_obstetrico": {"estabelecimento_possui_centro_obstetrico": 1},
 }
 
-class ConstrutorConsulta:
+class TradutorConsulta:
 
     def __init__(self, config: ConfigBusca):
         self.config = config
 
-    def construir(self) -> dict:
+    def traduzir(self) -> dict:
         queries = []
 
-        for _, _, codigo in self.config.get_cidades_interesse():
+        for cidade in self.config.get_cidades_interesse():
+            codigo = cidade.codigo
             query = {
                 "tipo_de_unidade": self.mapear_centros(),
                 "codigo_municipio": codigo,
@@ -29,9 +31,9 @@ class ConstrutorConsulta:
         return queries
 
     def mapear_centros(self):
-        tipo = self.config.get_buscarCAPS()
+        tipo = self.config.get_buscar_CAPS()
 
         if tipo:
-            return 70
+            return CODIGO_CAPS
 
-        return 5
+        return CODIGO_HOSPITAL

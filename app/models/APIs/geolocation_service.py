@@ -1,4 +1,6 @@
 
+from functools import lru_cache
+
 import geopandas as gpd
 from shapely.geometry import Point
 from app.models.settings import geolocation_data_file
@@ -45,5 +47,6 @@ class GeolocationService:
 
 geo = GeolocationService(geolocation_data_file)
 
+@lru_cache
 def get_geolocation_service():
     return geo

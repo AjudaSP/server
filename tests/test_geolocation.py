@@ -2,7 +2,7 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import box
 
-from app.models.APIs.geolocationService import GeolocationService, get_geolocation_service
+from app.models.APIs.geolocation_service import GeolocationService, get_geolocation_service
 
 SAO_PAULO = {"cidade": "São Paulo", "estado": "SP"}
 

@@ -1,18 +1,19 @@
 from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
 from typing import Any, Optional
+from app.models.localizacaoCidade.cidade import Cidade
 
 class ConfigBusca:
     def __init__(
         self,
-        buscarCAPS: bool = False,
+        buscar_CAPS: bool = False,
         campos_localizacao_usuario: dict[str, Any] = None,
         filtros_pos_busca: dict[str, bool] = None,
         filtros_pre_busca: dict[str, bool] = None,
-        cidades_interesse: list[list[str, str, str | None]] = None,
+        cidades_interesse: list[Cidade] = None,
         precisa_localizar_usuario: bool = False,
         tipo_localizacao_usuario: Optional[str] = None,
     ):
-        self.buscarCAPS = buscarCAPS
+        self.buscar_CAPS = buscar_CAPS
         self.campos_localizacao_usuario = campos_localizacao_usuario or {}
 
         self.filtros_pos_busca = filtros_pos_busca or {
@@ -28,11 +29,11 @@ class ConfigBusca:
         self.tipo_localizacao_usuario = tipo_localizacao_usuario
 
     
-    def get_buscarCAPS(self):
-        return self.buscarCAPS
+    def get_buscar_CAPS(self):
+        return self.buscar_CAPS
 
-    def set_buscarCAPS(self, value):
-        self.buscarCAPS = value
+    def set_buscar_CAPS(self, value):
+        self.buscar_CAPS = value
 
 
     def get_campos_localizacao_usuario(self):
@@ -66,13 +67,13 @@ class ConfigBusca:
     def set_cidades_interesse(self, value):
         self.cidades_interesse = value
 
-    def append_cidade_interesse(self, cidade: str, estado: str, codigo: Optional[str] = None):
-        self.cidades_interesse.append([cidade, estado, codigo])
+    def append_cidade_interesse(self, cidade : Cidade):
+        self.cidades_interesse.append(cidade)
 
     def set_codigo_cidade_interesse(self, cidade : str, estado : str, codigo: str):
-        for i, (c, e, _) in enumerate(self.cidades_interesse):
-            if c == cidade and e == estado:
-                self.cidades_interesse[i][2] = codigo
+        for cidade_interesse in self.cidades_interesse:
+            if cidade_interesse.cidade == cidade and cidade_interesse.estado == estado:
+                cidade_interesse.codigo = codigo
                 break
 
     def get_precisa_localizar_usuario(self):
