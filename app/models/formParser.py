@@ -58,7 +58,8 @@ class FormParser:
             if filtro in resposta_form.filtros:
                 config.filtros_pos_busca[filtro] = True
 
-                if filtro == "estabelecimentos_proximos":
+                if (filtro == "estabelecimentos_proximos" and
+                    config.tipo_localizacao_usuario != "localizacao_atual"):
                     config.precisa_localizar_usuario = True
 
         return config
@@ -81,10 +82,10 @@ class FormParser:
 
                 config.campos_localizacao_usuario = {
                     "latitude": float(resposta_form.latitude),
-                    "longitude": float(resposta_form.longitude)
+                    "longitude": float(resposta_form.longitude),
+                    "cidade": resposta_form.cidade,
+                    "estado": resposta_form.estado
                 }
-
-                config.precisa_localizar_posicao = False
             
             case "cep":
                 if not resposta_form.cep:

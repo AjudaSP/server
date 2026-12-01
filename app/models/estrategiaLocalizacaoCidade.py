@@ -42,7 +42,9 @@ class EstrategiaLocalizacao(ABC):
 class LocalizadorLatLon(EstrategiaLocalizacao):
 
     def localizar(self) -> int:
-        raise ImpossivelLocalizarCidade("Impossível localizar")
+        if not self.dados.get("cidade") or not self.dados.get("estado"):
+            raise ImpossivelLocalizarCidade("Impossível localizar")
+        return LocalizadorCidade(self.dados).localizar()
 
 class LocalizadorCep(EstrategiaLocalizacao):
     base_url = "https://brasilapi.com.br/api/cep/v2"
