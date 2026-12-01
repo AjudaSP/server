@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.schemas import form
-from app.models.formParser import FormParser
+from app.models.parsing.formParser import FormParser
 from app.models.orquestradorPesquisa import OrquestradorPesquisa
 
 router = APIRouter(

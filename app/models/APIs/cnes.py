@@ -1,6 +1,6 @@
 import requests
 from typing import TypedDict, Any
-from app.models.estabelecimento import Estabelecimento
+from app.models.estabelecimento.estabelecimento import Estabelecimento
 
 
 class CnesApi:

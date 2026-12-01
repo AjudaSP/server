@@ -1,10 +1,10 @@
-from app.models.estabelecimento import Estabelecimento
-from app.models.fachadaPosBusca import FachadaPosBusca
-from app.models.construtorConsulta import ConstrutorConsulta
-from app.models.fabricaLocalizador import FabricaLocalizador
-from app.models.fabricaLocalizadorCidade import FabricaLocalizadorCidade
-from app.models.estrategiaLocalizacaoCidade import LocalizadorCidade
-from app.models.configBusca import ConfigBusca
+from app.models.estabelecimento.estabelecimento import Estabelecimento
+from app.models.posBusca.fachadaPosBusca import FachadaPosBusca
+from app.models.preBusca.construtorConsulta import ConstrutorConsulta
+from app.models.localizacaoUsuario.fabricaLocalizador import FabricaLocalizador
+from app.models.localizacaoCidade.fabricaLocalizadorCidade import FabricaLocalizadorCidade
+from app.models.localizacaoCidade.estrategiaLocalizacaoCidade import LocalizadorCidade
+from app.models.parsing.configBusca import ConfigBusca
 from app.models.pesquisador import Pesquisador
 
 class OrquestradorPesquisa:

@@ -1,5 +1,5 @@
-import app.models.estrategiaLocalizacaoCidade as localizacao
-from app.models.formParser import ConfigBusca
+import app.models.localizacaoCidade.estrategiaLocalizacaoCidade as localizacao
+from app.models.parsing.formParser import ConfigBusca
 
 class ImpossivelLocalizarCidade(Exception):
     """As informações fornecidas não foram suficientes para a cidade do usuário."""

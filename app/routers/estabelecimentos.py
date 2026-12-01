@@ -1,6 +1,6 @@
 from fastapi import APIRouter
-from app.models.cnes import PaginadorCnesApi
-from app.models.ibge import IBGEApi
+from app.models.APIs.cnes import PaginadorCnesApi
+from app.models.APIs.ibge import IBGEApi
 
 router = APIRouter(
     prefix="/estabelecimentos",

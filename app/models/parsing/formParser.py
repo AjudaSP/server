@@ -1,5 +1,5 @@
 from app.schemas.form import RespostaForm
-from app.models.configBusca import ConfigBusca
+from app.models.parsing.configBusca import ConfigBusca
 from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
 
 class FormParser:

@@ -1,4 +1,4 @@
-from app.models.configBusca import ConfigBusca
+from app.models.parsing.configBusca import ConfigBusca
 
 mapa_filtros = {
     "centro_cirurgico": {"estabelecimento_possui_centro_cirurgico": 1},

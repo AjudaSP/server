@@ -3,9 +3,9 @@ from abc import abstractmethod, ABC
 
 from requests.models import HTTPError
 
-from app.models.ibge import IBGEApi
+from app.models.APIs.ibge import IBGEApi
 
-from app.models.geolocationService import GeolocationService, get_geolocation_service
+from app.models.APIs.geolocationService import GeolocationService, get_geolocation_service
 
 
 TIMEOUT = 10

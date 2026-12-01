@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from app.models.estabelecimento import Estabelecimento
+from app.models.estabelecimento.estabelecimento import Estabelecimento
 from typing import Any
 import app.models.settings as settings
 

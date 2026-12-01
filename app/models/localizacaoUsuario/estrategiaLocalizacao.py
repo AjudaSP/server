@@ -3,7 +3,7 @@ from abc import abstractmethod, ABC
 
 from requests.models import HTTPError
 
-from app.models.formParser import ConfigBusca
+from app.models.parsing.formParser import ConfigBusca
 
 
 TIMEOUT = 10

@@ -1,5 +1,5 @@
-from app.models.estabelecimento import Estabelecimento
-import app.models.filtrosPosBusca as fpb
+from app.models.estabelecimento.estabelecimento import Estabelecimento
+import app.models.posBusca.filtrosPosBusca as fpb
 from typing import Any
 
 mapa_filtros = {
