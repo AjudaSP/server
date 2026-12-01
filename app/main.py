@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import estabelecimentos, forms
+from .routers import estabelecimentos, forms,artigos
 
 
 app = FastAPI()
@@ -19,6 +19,7 @@ app.add_middleware(
 
 app.include_router(forms.router)
 app.include_router(estabelecimentos.router)
+app.include_router(artigos.router)
 
 app.add_middleware(
     CORSMiddleware,
