@@ -23,7 +23,7 @@ class EstrategiaLocalizacao(ABC):
         self.config = config
 
     @abstractmethod
-    def localizar(self) -> list[float, float]:
+    def localizar(self) -> tuple[float, float]:
         pass
 
 class LocalizadorLatLon(EstrategiaLocalizacao):
@@ -31,8 +31,7 @@ class LocalizadorLatLon(EstrategiaLocalizacao):
     def __init__(self, config: ConfigBusca):
         self.config = config
 
-    @abstractmethod
-    def localizar(self) -> list[float, float]:
+    def localizar(self):
         return (self.config.campos_localizacao_usuario["latitude"], self.config.campos_localizacao_usuario["longitude"])
 
 
@@ -92,7 +91,7 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
 class AdapterBrasilAPI:
     
     @staticmethod
-    def parse(response: requests.Response) -> list[float, float]:
+    def parse(response: requests.Response) -> tuple[float, float]:
         try:
             response_json = response.json()
             latitude = float(response_json['location']['coordinates']['latitude'])
@@ -105,7 +104,7 @@ class AdapterBrasilAPI:
 class AdapterNominatimAPI:
     
     @staticmethod
-    def parse(response: requests.Response) -> list[float, float]:
+    def parse(response: requests.Response) -> tuple[float, float]:
         try:
             response_json = response.json()
             latitude = float(response_json[0]['lat'])
