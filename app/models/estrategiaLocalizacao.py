@@ -31,7 +31,6 @@ class LocalizadorLatLon(EstrategiaLocalizacao):
     def __init__(self, config: ConfigBusca):
         self.config = config
 
-    @abstractmethod
     def localizar(self) -> list[float, float]:
         return (self.config.campos_localizacao_usuario["latitude"], self.config.campos_localizacao_usuario["longitude"])
 
