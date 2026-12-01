@@ -5,6 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi",
     "uvicorn[standard]",
+    "requests",
+    "geopandas",
+    "shapely",
 ]
 
 [project.optional-dependencies]
@@ -12,6 +15,9 @@ test = [
     "pytest",
     "pytest-cov",
     "httpx",
+]
+dev = [
+    "faker",
 ]
 
 [build-system]

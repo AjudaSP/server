@@ -1,11 +1,9 @@
-from app.models.formParser import ConfigBusca
-from app.models.estabelecimento import Estabelecimento
-from app.models.cnes import PaginadorCnesApi
+from app.models.estabelecimento.estabelecimento import Estabelecimento
+from app.models.APIs.cnes import PaginadorCnesApi
 
 
 class Pesquisador:
-    def __init__(self, config: ConfigBusca, query: dict):
-        self.config = config
+    def __init__(self, query: dict):
         self.query = query
 
     def pesquisar(self) -> list[Estabelecimento]:

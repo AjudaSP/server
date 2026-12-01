@@ -1,7 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import Optional, List, Literal
 
-
+class CidadeForm(BaseModel):
+    cidade : Optional[str] = None
+    estado : Optional[str] = None
+    
 class RespostaForm(BaseModel):
     
     # Etapa 1 — Sobre a necessidade
@@ -42,16 +45,48 @@ class RespostaForm(BaseModel):
         "outras_cidades"
     ]
 
-    cidades_interesse: Optional[List[list[str, str]]] = None
+    cidades_interesse: Optional[List[CidadeForm]] = None
 
     # Etapa 4 — Filtros e preferências
     filtros: Optional[List[
         Literal[
             "atendimento_24_horas",
             "atendimento_sus",
-            "atendimento_gratuito",
             "estabelecimentos_proximos",
             "centro_cirurgico",
             "centro_obstetrico"
         ]
     ]] = None
+
+    @model_validator(mode="after")
+    def validar_formulario(self):
+
+        match self.tipo_localizacao_usuario:
+
+            case "localizacao_atual":
+                if self.latitude is None or self.longitude is None:
+                    raise ValueError(
+                        "Latitude e longitude são obrigatórias."
+                    )
+
+            case "cep":
+                if not self.cep:
+                    raise ValueError("CEP é obrigatório.")
+
+            case "cidade":
+                if not self.cidade or not self.estado:
+                    raise ValueError("Cidade e estado são obrigatórios.")
+
+            case "endereco":
+                if (
+                    not self.numero
+                    or not self.bairro
+                    or not self.cidade
+                    or not self.estado
+                ):
+                    raise ValueError(
+                        "Logradouro, número, bairro, cidade e estado "
+                        "são obrigatórios."
+                    )
+
+        return self

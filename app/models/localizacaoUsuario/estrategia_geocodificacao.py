@@ -3,7 +3,7 @@ from abc import abstractmethod, ABC
 
 from requests.models import HTTPError
 
-from app.models.formParser import ConfigBusca
+from app.models.parsing.form_parser import ConfigBusca
 
 
 TIMEOUT = 10
@@ -17,7 +17,7 @@ class EnderecoNaoEncontrado(Exception):
     """A API não foi capaz de encontrar o endereço fornecido."""
 
 
-class EstrategiaLocalizacao(ABC):
+class EstrategiaGeocodificacao(ABC):
 
     def __init__(self, config: ConfigBusca):
         self.config = config
@@ -26,7 +26,7 @@ class EstrategiaLocalizacao(ABC):
     def localizar(self) -> tuple[float, float]:
         pass
 
-class LocalizadorLatLon(EstrategiaLocalizacao):
+class GeocodificadorLatLon(EstrategiaGeocodificacao):
 
     def __init__(self, config: ConfigBusca):
         self.config = config
@@ -35,11 +35,11 @@ class LocalizadorLatLon(EstrategiaLocalizacao):
         return (self.config.campos_localizacao_usuario["latitude"], self.config.campos_localizacao_usuario["longitude"])
 
 
-class LocalizadorCep(EstrategiaLocalizacao):
+class GeocodificadorCep(EstrategiaGeocodificacao):
     base_url = "https://brasilapi.com.br/api/cep/v2"
 
     def _request(self, cep: str) -> requests.Response:
-        response = requests.get(f"{LocalizadorCep.base_url}/{cep}", timeout=TIMEOUT)
+        response = requests.get(f"{GeocodificadorCep.base_url}/{cep}", timeout=TIMEOUT)
         if response.status_code == 404:
             raise CepNaoEncontrado
         response.raise_for_status()
@@ -53,7 +53,7 @@ class LocalizadorCep(EstrategiaLocalizacao):
         return coords
 
 
-class LocalizadorEndereco(EstrategiaLocalizacao):
+class GeocodificadorEndereco(EstrategiaGeocodificacao):
     base_url = "https://nominatim.openstreetmap.org"
     search_headers = {
             "User-Agent": "AjudaSP/1.0"
@@ -67,9 +67,9 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
                 "countrycodes": "br"
                 }
         response = requests.get(
-                f"{LocalizadorEndereco.base_url}/search",
+                f"{GeocodificadorEndereco.base_url}/search",
                 params=search_params,
-                headers=LocalizadorEndereco.search_headers,
+                headers=GeocodificadorEndereco.search_headers,
                 timeout=TIMEOUT
                 )
         response.raise_for_status()
@@ -82,6 +82,37 @@ class LocalizadorEndereco(EstrategiaLocalizacao):
         cidade = self.config.campos_localizacao_usuario["cidade"]
         estado = self.config.campos_localizacao_usuario["estado"]
         search = ", ".join(str(p) for p in [logradouro, numero, bairro, cidade, estado] if p)
+
+        response = self._request(search)
+        coords = AdapterNominatimAPI.parse(response)
+        return coords
+
+class GeocodificadorCidade(EstrategiaGeocodificacao):
+    base_url = "https://nominatim.openstreetmap.org"
+    search_headers = {
+            "User-Agent": "AjudaSP/1.0"
+            }
+
+    def _request(self, search: str) -> requests.Response:
+        search_params = {
+                "q": search,
+                "format": "json",
+                "limit": 1,
+                "countrycodes": "br"
+                }
+        response = requests.get(
+                f"{GeocodificadorCidade.base_url}/search",
+                params=search_params,
+                headers=GeocodificadorCidade.search_headers,
+                timeout=TIMEOUT
+                )
+        response.raise_for_status()
+        return response
+
+    def localizar(self):
+        cidade = self.config.campos_localizacao_usuario["cidade"]
+        estado = self.config.campos_localizacao_usuario["estado"]
+        search = ", ".join(str(p) for p in [cidade, estado] if p)
 
         response = self._request(search)
         coords = AdapterNominatimAPI.parse(response)
