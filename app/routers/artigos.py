@@ -12,8 +12,8 @@ router = APIRouter(
 load_dotenv()
 
 @router.get("/tag")
-async def getListaArtigos(tags: Optional[Annotated[list[str], Query()]]=None):
-    if tags==None:
+async def getListaArtigos(tags: Annotated[Optional[list[str]], Query()]=None):
+    if tags is None:
         tags=[]
     caminho = os.getenv("caminho")
     artigos=Artigos(caminho,RepositorioArtigosJson())
