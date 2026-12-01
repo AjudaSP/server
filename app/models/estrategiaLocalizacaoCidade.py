@@ -3,11 +3,9 @@ from abc import abstractmethod, ABC
 
 from requests.models import HTTPError
 
-from app.models.formParser import ConfigBusca
-
 from app.models.ibge import IBGEApi
 
-from app.services.geolocation import localizar_cidade_por_lat_lon
+from app.models.geolocationService import GeolocationService, get_geolocation_service
 
 
 TIMEOUT = 10
@@ -44,7 +42,8 @@ class EstrategiaLocalizacao(ABC):
 class LocalizadorLatLon(EstrategiaLocalizacao):
 
     def localizar(self) -> int:
-        dados = localizar_cidade_por_lat_lon(self.dados.get("latitude"), self.dados.get("longitude"))
+        geolocationService : GeolocationService = get_geolocation_service()
+        dados = geolocationService.localizar_cidade_por_lat_lon(self.dados.get("latitude"), self.dados.get("longitude"))
         if dados:
             return LocalizadorCidade(dados).localizar()
         else:

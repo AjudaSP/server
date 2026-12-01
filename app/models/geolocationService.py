@@ -40,6 +40,10 @@ class GeolocationService:
             "estado": municipality["SIGLA_UF"]
         }
 
-def localizar_cidade_por_lat_lon(latitude: float, longitude: float):
-    geolocation_service = GeolocationService(geolocation_data_file)
-    return geolocation_service.get_city(latitude, longitude)
+    def localizar_cidade_por_lat_lon(self, latitude: float, longitude: float):
+        return self.get_city(latitude, longitude)
+
+geo = GeolocationService(geolocation_data_file)
+
+def get_geolocation_service():
+    return geo

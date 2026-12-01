@@ -11,7 +11,7 @@ class OrquestradorPesquisa:
 
     def __init__(self, config: ConfigBusca):
         self.config = config
-                
+
     def pesquisar(self) -> list[Estabelecimento]:
 
         # Localização do usuário
