@@ -1,6 +1,6 @@
 from fastapi import APIRouter,Query
 from app.models.artigos import Artigos,RepositorioArtigosJson
-from typing import Annotated
+from typing import Annotated,Optional
 import os
 from dotenv import load_dotenv
 
@@ -12,7 +12,9 @@ router = APIRouter(
 load_dotenv()
 
 @router.get("/tag")
-async def getListaArtigos(tags: Annotated[list[str], Query()]):
+async def getListaArtigos(tags: Optional[Annotated[list[str], Query()]]=None):
+    if tags==None:
+        tags=[]
     caminho = os.getenv("caminho")
     artigos=Artigos(caminho,RepositorioArtigosJson())
     return artigos.filtrar(tags)
