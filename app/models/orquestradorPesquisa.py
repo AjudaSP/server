@@ -4,7 +4,7 @@ from app.models.construtorConsulta import ConstrutorConsulta
 from app.models.fabricaLocalizador import FabricaLocalizador
 from app.models.fabricaLocalizadorCidade import FabricaLocalizadorCidade
 from app.models.estrategiaLocalizacaoCidade import LocalizadorCidade
-from app.models.formParser import ConfigBusca
+from app.models.configBusca import ConfigBusca
 from app.models.pesquisador import Pesquisador
 
 class OrquestradorPesquisa:
@@ -15,16 +15,18 @@ class OrquestradorPesquisa:
     def pesquisar(self) -> list[Estabelecimento]:
 
         # Localização do usuário
-        if self.config.precisa_localizar_usuario:
+        if self.config.get_precisa_localizar_usuario():
             latitude, longitude = FabricaLocalizador(self.config).criar_localizador().localizar()
-            self.config.campos_localizacao_usuario["latitude"] = latitude
-            self.config.campos_localizacao_usuario["longitude"] = longitude
+            self.config.set_latitude_longitude_usuario(latitude, longitude)
 
+        # Adiciona cidade do usuário à lista de cidades de interesse, caso não esteja presente
         codigoCidade = FabricaLocalizadorCidade(self.config).criar_localizador().localizar()
-        self.config.cidades_interesse.append([None, None, codigoCidade])
+        self.config.append_cidade_interesse(None, None, codigoCidade)
 
-        for i in range(len(self.config.cidades_interesse)):
-            cidade, estado, codigo = self.config.cidades_interesse[i]
+        # Para cada cidade de interesse, se o código do município não estiver presente, 
+        # localiza o código do município e atualiza a configuração
+        for i in range(len(self.config.get_cidades_interesse())):
+            cidade, estado, codigo = self.config.get_cidades_interesse()[i]
 
             if codigo: continue
 
@@ -35,7 +37,7 @@ class OrquestradorPesquisa:
 
             codigoCidade = LocalizadorCidade(dados).localizar()
 
-            self.config.cidades_interesse[i][2] = codigoCidade
+            self.config.set_codigo_cidade_interesse(cidade, estado, codigoCidade)
 
         # Pré-busca
         queries = ConstrutorConsulta(self.config).construir()
@@ -43,9 +45,11 @@ class OrquestradorPesquisa:
         # Pesquisador
         estabelecimentos = []
         for query in queries:
-            estabelecimentos.extend(Pesquisador(self.config, query).pesquisar())
+            estabelecimentos.extend(Pesquisador(query).pesquisar())
 
         # Pós-busca
-        estabelecimentos_filtrados = FachadaPosBusca(self.config, estabelecimentos).filtrar()
+        estabelecimentos_filtrados = FachadaPosBusca(self.config.get_filtros_pos_busca(), 
+                                                     self.config.get_campos_localizacao_usuario(),
+                                                     estabelecimentos).filtrar()
 
         return estabelecimentos_filtrados

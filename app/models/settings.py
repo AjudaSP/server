@@ -12,6 +12,7 @@ filtros_pos_busca_possiveis = [
 
 filtros_possiveis = filtros_pre_busca_possiveis + filtros_pos_busca_possiveis
 
+geolocation_data_file = "data/BR_Municipios_2025.zip"
 
 MAX_DISTANCE_CLOSE_ESTABLISHMENTS_KM = 5
 

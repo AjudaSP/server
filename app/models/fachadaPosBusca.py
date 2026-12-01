@@ -1,6 +1,6 @@
 from app.models.estabelecimento import Estabelecimento
-from app.models.formParser import ConfigBusca
 import app.models.filtrosPosBusca as fpb
+from typing import Any
 
 mapa_filtros = {
     "estabelecimentos_proximos": fpb.FiltroEstabelecimentosProximos,
@@ -13,18 +13,20 @@ class FachadaPosBusca:
 
     def __init__(
         self,
-        config: ConfigBusca,
-        estabelecimentos: list[Estabelecimento]
+        filtros: dict[str, bool] = None,
+        campos_localizacao_usuario: dict[str, Any] = None,
+        estabelecimentos: list[Estabelecimento] = [],
     ):
-        self.config = config
+        self.filtros = filtros
+        self.campos_localizacao_usuario = campos_localizacao_usuario
         self.estabelecimentos = estabelecimentos
 
     def filtrar(self) -> list[Estabelecimento]:
 
         filtro = fpb.FiltroBase(self.estabelecimentos)
 
-        for key, ativo in self.config.filtros_pos_busca.items():
+        for key, ativo in self.filtros.items():
             if ativo:
                 filtro = mapa_filtros[key](filtro)
 
-        return filtro.filtrar(self.config)
+        return filtro.filtrar(self.campos_localizacao_usuario)

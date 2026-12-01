@@ -7,6 +7,8 @@ from app.models.formParser import ConfigBusca
 
 from app.models.ibge import IBGEApi
 
+from app.services.geolocation import localizar_cidade_por_lat_lon
+
 
 TIMEOUT = 10
 
@@ -32,8 +34,8 @@ def normalize(text):
 
 class EstrategiaLocalizacao(ABC):
 
-    def __init__(self, config: dict):
-        self.dados = config
+    def __init__(self, dados: dict):
+        self.dados = dados
 
     @abstractmethod
     def localizar(self) -> int:
@@ -42,9 +44,11 @@ class EstrategiaLocalizacao(ABC):
 class LocalizadorLatLon(EstrategiaLocalizacao):
 
     def localizar(self) -> int:
-        if not self.dados.get("cidade") or not self.dados.get("estado"):
-            raise ImpossivelLocalizarCidade("Impossível localizar")
-        return LocalizadorCidade(self.dados).localizar()
+        dados = localizar_cidade_por_lat_lon(self.dados.get("latitude"), self.dados.get("longitude"))
+        if dados:
+            return LocalizadorCidade(dados).localizar()
+        else:
+            raise ImpossivelLocalizarCidade("Impossível localizar a cidade a partir das coordenadas fornecidas.")
 
 class LocalizadorCep(EstrategiaLocalizacao):
     base_url = "https://brasilapi.com.br/api/cep/v2"
@@ -57,7 +61,7 @@ class LocalizadorCep(EstrategiaLocalizacao):
         return response
 
     def localizar(self):
-        cep = self.dados["cep"]
+        cep = self.dados.get("cep")
 
         response = self._request(cep)
         codigoCidade = AdapterBrasilAPI.parse(response)
@@ -67,8 +71,8 @@ class LocalizadorCep(EstrategiaLocalizacao):
 class LocalizadorCidade(EstrategiaLocalizacao):
 
     def localizar(self):
-        cidade = self.dados["cidade"]
-        estado = self.dados["estado"]
+        cidade = self.dados.get("cidade")
+        estado = self.dados.get("estado")
 
         response = IBGEApi.request_uf(estado)
 

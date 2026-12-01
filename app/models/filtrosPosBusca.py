@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from app.models.estabelecimento import Estabelecimento
-from app.models.formParser import ConfigBusca
+from typing import Any
 import app.models.settings as settings
 
 from math import radians, sin, cos, sqrt, atan2
@@ -8,7 +8,7 @@ from math import radians, sin, cos, sqrt, atan2
 class InterfaceFiltro(ABC):
 
     @abstractmethod
-    def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
+    def filtrar(self, campos_localizacao_usuario: dict[str, Any]) -> list[Estabelecimento]:
         pass
 
 class FiltroBase(InterfaceFiltro):
@@ -16,7 +16,7 @@ class FiltroBase(InterfaceFiltro):
     def __init__(self, estabelecimentos: list[Estabelecimento]):
         self.estabelecimentos = estabelecimentos
 
-    def filtrar(self, config : ConfigBusca) -> list[Estabelecimento]:
+    def filtrar(self, campos_localizacao_usuario: dict[str, Any]) -> list[Estabelecimento]:
         return self.estabelecimentos
 
 class DecoratorFiltro(InterfaceFiltro):
@@ -26,14 +26,14 @@ class DecoratorFiltro(InterfaceFiltro):
 
 class FiltroEstabelecimentosProximos(DecoratorFiltro):
 
-    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
-        estabelecimentos = self.filtro.filtrar(configBusca)
+    def filtrar(self, campos_localizacao_usuario: dict[str, Any]) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(campos_localizacao_usuario)
 
         estabelecimentos_filtrados = []
-        user_latitude = configBusca.campos_localizacao_usuario["latitude"]
-        user_longitude = configBusca.campos_localizacao_usuario["longitude"]
-        max_distance_km = settings.distancia_maxima_estabelecimentos_proximos()
+        user_latitude = campos_localizacao_usuario["latitude"]
+        user_longitude = campos_localizacao_usuario["longitude"]
 
+        max_distance_km = settings.distancia_maxima_estabelecimentos_proximos()
         earth_radius_km = 6371
 
         for estabelecimento in estabelecimentos:
@@ -66,14 +66,14 @@ class FiltroEstabelecimentosProximos(DecoratorFiltro):
 
 class FiltroAtendimentoSUS(DecoratorFiltro):
 
-    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
-        estabelecimentos = self.filtro.filtrar(configBusca)
+    def filtrar(self, campos_localizacao_usuario: dict[str, Any]) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(campos_localizacao_usuario)
         return [e for e in estabelecimentos
                 if e["estabelecimento_faz_atendimento_ambulatorial_sus"] == "SIM"]
 
 class FiltroAtendimento24Horas(DecoratorFiltro):
 
-    def filtrar(self, configBusca: ConfigBusca) -> list[Estabelecimento]:
-        estabelecimentos = self.filtro.filtrar(configBusca)
+    def filtrar(self, campos_localizacao_usuario: dict[str, Any]) -> list[Estabelecimento]:
+        estabelecimentos = self.filtro.filtrar(campos_localizacao_usuario)
         return [e for e in estabelecimentos
                 if "24 HORAS" in (e["descricao_turno_atendimento"] or "")]
