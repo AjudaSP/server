@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import forms
+from .routers import forms, artigos
 
 
 app = FastAPI()
@@ -18,3 +18,4 @@ app.add_middleware(
 )
 
 app.include_router(forms.router)
+app.include_router(artigos.router)
