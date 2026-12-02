@@ -1,5 +1,5 @@
 import app.models.localizacaoUsuario.estrategia_geocodificacao as geocod 
-from app.models.parsing.form_parser import ConfigBusca
+from app.models.parsing.form_parser import ConfiguracaoBusca
 from app.exceptions import ImpossivelLocalizar
 
 REGISTRO_GEOCODIFICADOR = { 
@@ -11,7 +11,7 @@ REGISTRO_GEOCODIFICADOR = {
 
 class FabricaGeocodificador:
 
-    def __init__(self, config: ConfigBusca):
+    def __init__(self, config: ConfiguracaoBusca):
         self.config = config
 
     def criar_geocodificador(self) -> geocod.EstrategiaGeocodificacao:

@@ -7,7 +7,7 @@ import app.models.localizacaoUsuario.estrategia_geocodificacao as coords
 import app.models.localizacaoCidade.estrategia_localizacao_cidade as cidade
 from app.models.localizacaoUsuario.fabrica_geocodificador import FabricaGeocodificador, ImpossivelLocalizar
 from app.models.localizacaoCidade.fabrica_localizador_cidade import FabricaLocalizadorCidade
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 
 BRASIL_API = {"location": {"coordinates": {"latitude": "-23.55", "longitude": "-46.63"}},
               "ibge": {"city": "3550308"}}
@@ -15,7 +15,7 @@ MUNICIPIOS = [{"id": 3548500, "nome": "Santos"}, {"id": 3550308, "nome": "São P
 
 
 def config(tipo, **campos):
-    return ConfigBusca(tipo_localizacao_usuario=tipo, campos_localizacao_usuario=campos)
+    return ConfiguracaoBusca(tipo_localizacao_usuario=tipo, campos_localizacao_usuario=campos)
 
 
 @pytest.mark.parametrize("tipo, classe", [

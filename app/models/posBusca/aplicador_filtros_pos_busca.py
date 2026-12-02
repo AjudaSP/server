@@ -2,7 +2,7 @@ from typing import Callable
 
 from app.models.estabelecimento.estabelecimento import Estabelecimento
 import app.models.posBusca.filtros_pos_busca as fpb
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.models.contexto_pesquisa import ContextoPesquisa
 
 
@@ -37,7 +37,7 @@ class AplicadorFiltrosPosBusca:
 
     def __init__(
         self,
-        config: ConfigBusca,
+        config: ConfiguracaoBusca,
         contexto : ContextoPesquisa,
         estabelecimentos: list[Estabelecimento] | None = None,
     ):

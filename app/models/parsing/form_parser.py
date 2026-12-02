@@ -1,15 +1,14 @@
 from app.schemas.form import RespostaForm
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.models.settings import FILTROS_POSSIVEIS, FILTROS_PRE_BUSCA_POSSIVEIS, FILTROS_POS_BUSCA_POSSIVEIS
 from app.models.localizacaoCidade.cidade import Cidade
-from app.schemas.form import CidadeForm
 
 class FormParser:
 
     @staticmethod
-    def parse(resposta_form: RespostaForm) -> ConfigBusca:
+    def parse(resposta_form: RespostaForm) -> ConfiguracaoBusca:
 
-        config = ConfigBusca()
+        config = ConfiguracaoBusca()
 
         # tipo_ajuda
         if resposta_form.tipo_ajuda != "emergencial":
@@ -37,7 +36,7 @@ class FormParser:
         return config
 
     @staticmethod
-    def parse_filtros(resposta_form: RespostaForm, config: ConfigBusca) -> ConfigBusca:
+    def parse_filtros(resposta_form: RespostaForm, config: ConfiguracaoBusca) -> ConfiguracaoBusca:
 
         if not resposta_form.filtros:
             return config
@@ -75,7 +74,7 @@ class FormParser:
         return config
 
     @staticmethod
-    def parse_localizacao(resposta_form: RespostaForm, config: ConfigBusca) -> ConfigBusca:
+    def parse_localizacao(resposta_form: RespostaForm, config: ConfiguracaoBusca) -> ConfiguracaoBusca:
 
         # tipo_localizacao_usuario
         tipo_localizacao_usuario = resposta_form.tipo_localizacao_usuario

@@ -4,13 +4,13 @@ from app.models.preBusca.tradutor_consulta import TradutorConsulta
 from app.models.localizacaoUsuario.fabrica_geocodificador import FabricaGeocodificador 
 from app.models.localizacaoCidade.fabrica_localizador_cidade import FabricaLocalizadorCidade 
 from app.models.localizacaoCidade.estrategia_localizacao_cidade import LocalizadorCidade 
-from app.models.parsing.config_busca import ConfigBusca 
+from app.models.parsing.config_busca import ConfiguracaoBusca 
 from app.models.pesquisador import Pesquisador
 from app.models.localizacaoCidade.cidade import Cidade  
 from app.models.contexto_pesquisa import ContextoPesquisa
 
 class OrquestradorPesquisa:
-    def __init__(self, config: ConfigBusca):
+    def __init__(self, config: ConfiguracaoBusca):
         self.config = config
         self.contexto = ContextoPesquisa()
 

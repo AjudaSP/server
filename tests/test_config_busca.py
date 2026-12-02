@@ -1,9 +1,9 @@
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.models.localizacaoCidade.cidade import Cidade
 
 
 def test_padroes_nao_compartilhados():
-    a, b = ConfigBusca(), ConfigBusca()
+    a, b = ConfiguracaoBusca(), ConfiguracaoBusca()
     a.append_cidade_interesse(Cidade(cidade="Santos", estado="SP"))
     a.get_filtros_pos_busca()["atendimento_sus"] = True
     assert b.get_cidades_interesse() == []
@@ -11,7 +11,7 @@ def test_padroes_nao_compartilhados():
 
 
 def test_cidades_interesse():
-    config = ConfigBusca()
+    config = ConfiguracaoBusca()
     config.append_cidade_interesse(Cidade(cidade="Santos", estado="SP"))
     config.append_cidade_interesse(Cidade(codigo=3550308))
     config.set_codigo_cidade_interesse("Santos", "SP", 3548500)
@@ -22,6 +22,6 @@ def test_cidades_interesse():
 
 
 def test_latitude_longitude_usuario():
-    config = ConfigBusca(campos_localizacao_usuario={"cep": "01001000"})
+    config = ConfiguracaoBusca(campos_localizacao_usuario={"cep": "01001000"})
     config.set_latitude_longitude_usuario(-23.55, -46.63)
     assert config.get_campos_localizacao_usuario() == {"cep": "01001000", "latitude": -23.55, "longitude": -46.63}

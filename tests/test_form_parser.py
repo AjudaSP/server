@@ -1,6 +1,6 @@
 import pytest
 
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.models.parsing.form_parser import FormParser
 from app.models.localizacaoCidade.cidade import Cidade
 
@@ -60,6 +60,6 @@ def test_proximos_precisa_localizar_usuario(form):
 
 def test_valores_invalidos(form):
     with pytest.raises(ValueError):
-        FormParser.parse_filtros(form().model_copy(update={"filtros": ["x"]}), ConfigBusca())
+        FormParser.parse_filtros(form().model_copy(update={"filtros": ["x"]}), ConfiguracaoBusca())
     with pytest.raises(ValueError):
-        FormParser.parse_localizacao(form().model_copy(update={"tipo_localizacao_usuario": "x"}), ConfigBusca())
+        FormParser.parse_localizacao(form().model_copy(update={"tipo_localizacao_usuario": "x"}), ConfiguracaoBusca())

@@ -1,4 +1,4 @@
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.models.localizacaoCidade.cidade import Cidade
 from app.models.preBusca.tradutor_consulta import TradutorConsulta
 from app.models.posBusca.aplicador_filtros_pos_busca import AplicadorFiltrosPosBusca
@@ -7,7 +7,7 @@ from app.models.contexto_pesquisa import ContextoPesquisa
 
 
 def test_construtor_consulta():
-    config = ConfigBusca(cidades_interesse=[
+    config = ConfiguracaoBusca(cidades_interesse=[
         Cidade(cidade="Santos", estado="SP", codigo=3548500),
         Cidade(codigo=3550308),
     ])
@@ -20,12 +20,12 @@ def test_construtor_consulta():
 
 
 def test_construtor_consulta_caps():
-    config = ConfigBusca(buscar_CAPS=True, cidades_interesse=[Cidade(codigo=3550308)])
+    config = ConfiguracaoBusca(buscar_CAPS=True, cidades_interesse=[Cidade(codigo=3550308)])
     assert TradutorConsulta(config).traduzir()[0]["tipo_de_unidade"] == 70
 
 
 def filtrar(estabelecimentos, *filtros, **localizacao):
-    config = ConfigBusca()
+    config = ConfiguracaoBusca()
     config.filtros_pos_busca = dict.fromkeys(filtros, True)
     config.campos_localizacao_usuario = localizacao or None
     contexto = ContextoPesquisa()

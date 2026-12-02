@@ -2,7 +2,7 @@ from app.models.settings import FILTROS_POSSIVEIS, FILTROS_PRE_BUSCA_POSSIVEIS, 
 from typing import Any, Optional
 from app.models.localizacaoCidade.cidade import Cidade
 
-class ConfigBusca:
+class ConfiguracaoBusca:
     def __init__(
         self,
         buscar_CAPS: bool = False,

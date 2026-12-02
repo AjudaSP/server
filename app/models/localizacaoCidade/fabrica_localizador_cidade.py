@@ -1,5 +1,5 @@
 import app.models.localizacaoCidade.estrategia_localizacao_cidade as localizacao
-from app.models.parsing.config_busca import ConfigBusca
+from app.models.parsing.config_busca import ConfiguracaoBusca
 from app.exceptions import ImpossivelLocalizarCodigoCidade
 
 REGISTRO_LOCALIZADOR = {
@@ -11,7 +11,7 @@ REGISTRO_LOCALIZADOR = {
 
 class FabricaLocalizadorCidade:
 
-    def __init__(self, config: ConfigBusca):
+    def __init__(self, config: ConfiguracaoBusca):
         self.config = config
 
     def criar_localizador(self) -> localizacao.EstrategiaLocalizacao:
