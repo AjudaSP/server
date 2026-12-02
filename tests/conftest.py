@@ -6,7 +6,7 @@ import pytest
 import app.models.settings as settings
 
 # O GeolocationService carrega o mapa de municípios ao ser importado: nos testes, usa um mapa mínimo.
-settings.geolocation_data_file = str(Path(__file__).parent / "municipios.geojson")
+settings.GEOLOCATION_DATA_FILE = str(Path(__file__).parent / "municipios.geojson")
 
 from app.schemas.form import RespostaForm  # noqa: E402
 

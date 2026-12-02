@@ -3,7 +3,7 @@ from functools import lru_cache
 
 import geopandas as gpd
 from shapely.geometry import Point
-from app.models.settings import geolocation_data_file
+from app.models.settings import GEOLOCATION_DATA_FILE
 
 class GeolocationService:
 
@@ -23,7 +23,7 @@ class GeolocationService:
         # Build spatial index
         self.spatial_index = self.municipalities.sindex
 
-    def get_city(self, latitude: float, longitude: float):
+    def localizar_cidade_por_lat_lon(self, latitude: float, longitude: float):
         point = Point(longitude, latitude)
 
         # Find only polygons intersecting the point
@@ -42,11 +42,6 @@ class GeolocationService:
             "estado": municipality["SIGLA_UF"]
         }
 
-    def localizar_cidade_por_lat_lon(self, latitude: float, longitude: float):
-        return self.get_city(latitude, longitude)
-
-geo = GeolocationService(geolocation_data_file)
-
 @lru_cache
 def get_geolocation_service():
-    return geo
+    return GeolocationService(GEOLOCATION_DATA_FILE)

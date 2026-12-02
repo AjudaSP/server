@@ -9,7 +9,7 @@ def filtrar_estabelecimentos_proximos(estabelecimentos: list[Estabelecimento], c
     user_latitude = campos_localizacao_usuario["latitude"]
     user_longitude = campos_localizacao_usuario["longitude"]
 
-    max_distance_km = settings.distancia_maxima_estabelecimentos_proximos()
+    max_distance_km = settings.MAX_DISTANCE_CLOSE_ESTABLISHMENTS_KM
     earth_radius_km = 6371
 
     estabelecimentos_filtrados = []

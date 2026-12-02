@@ -1,7 +1,7 @@
 from app.models.parsing.config_busca import ConfigBusca
 from app.models.localizacaoCidade.cidade import Cidade
 from app.models.preBusca.tradutor_consulta import TradutorConsulta
-from app.models.posBusca.fachada_pos_busca import FachadaPosBusca
+from app.models.posBusca.aplicador_filtros_pos_busca import AplicadorFiltrosPosBusca
 from app.models.pesquisador import Pesquisador
 
 
@@ -24,7 +24,7 @@ def test_construtor_consulta_caps():
 
 
 def filtrar(estabelecimentos, *filtros, **localizacao):
-    return FachadaPosBusca(dict.fromkeys(filtros, True), localizacao, estabelecimentos).filtrar()
+    return AplicadorFiltrosPosBusca(dict.fromkeys(filtros, True), localizacao, estabelecimentos).filtrar()
 
 
 def test_sem_filtros(estab):

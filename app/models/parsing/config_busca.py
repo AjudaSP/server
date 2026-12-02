@@ -1,4 +1,4 @@
-from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
+from app.models.settings import FILTROS_POSSIVEIS, FILTROS_PRE_BUSCA_POSSIVEIS, FILTROS_POS_BUSCA_POSSIVEIS
 from typing import Any, Optional
 from app.models.localizacaoCidade.cidade import Cidade
 
@@ -17,11 +17,11 @@ class ConfigBusca:
         self.campos_localizacao_usuario = campos_localizacao_usuario or {}
 
         self.filtros_pos_busca = filtros_pos_busca or {
-            filtro: False for filtro in filtros_pos_busca_possiveis
+            filtro: False for filtro in FILTROS_POS_BUSCA_POSSIVEIS
         }
 
         self.filtros_pre_busca = filtros_pre_busca or {
-            filtro: False for filtro in filtros_pre_busca_possiveis
+            filtro: False for filtro in FILTROS_PRE_BUSCA_POSSIVEIS
         }
 
         self.cidades_interesse = cidades_interesse or []

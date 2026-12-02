@@ -7,7 +7,7 @@ mapa_filtros = { "estabelecimentos_proximos": fpb.filtrar_estabelecimentos_proxi
                 "atendimento_24_horas": fpb.filtrar_atendimento_24_horas, 
                 "atendimento_sus": fpb.filtrar_atendimento_sus, }
 
-class FachadaPosBusca:
+class AplicadorFiltrosPosBusca:
 
     def __init__(
         self,

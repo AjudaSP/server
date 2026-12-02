@@ -18,7 +18,7 @@ class FabricaGeocodificador:
 
     def criar_geocodificador(self) -> geocod.EstrategiaGeocodificacao:
         estrategia = REGISTRO_GEOCODIFICADOR.get(
-            self.config.tipo_localizacao_usuario
+            self.config.get_tipo_localizacao_usuario()
         )
 
         if estrategia is None:
@@ -26,4 +26,4 @@ class FabricaGeocodificador:
                 "Não é possível localizar a cidade fornecida."
             )
 
-        return estrategia(self.config)
+        return estrategia(self.config.get_campos_localizacao_usuario())

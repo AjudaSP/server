@@ -1,5 +1,5 @@
 from app.models.estabelecimento.estabelecimento import Estabelecimento 
-from app.models.posBusca.fachada_pos_busca import FachadaPosBusca 
+from app.models.posBusca.aplicador_filtros_pos_busca import AplicadorFiltrosPosBusca 
 from app.models.preBusca.tradutor_consulta import TradutorConsulta 
 from app.models.localizacaoUsuario.fabrica_geocodificador import FabricaGeocodificador 
 from app.models.localizacaoCidade.fabrica_localizador_cidade import FabricaLocalizadorCidade 
@@ -90,7 +90,7 @@ class OrquestradorPesquisa:
         estabelecimentos: list[Estabelecimento]
     ) -> list[Estabelecimento]:
 
-        return FachadaPosBusca(
+        return AplicadorFiltrosPosBusca(
             self.config.get_filtros_pos_busca(),
             self.config.get_campos_localizacao_usuario(),
             estabelecimentos

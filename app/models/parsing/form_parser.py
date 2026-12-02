@@ -1,6 +1,6 @@
 from app.schemas.form import RespostaForm
 from app.models.parsing.config_busca import ConfigBusca
-from app.models.settings import filtros_possiveis, filtros_pre_busca_possiveis, filtros_pos_busca_possiveis
+from app.models.settings import FILTROS_POSSIVEIS, FILTROS_PRE_BUSCA_POSSIVEIS, FILTROS_POS_BUSCA_POSSIVEIS
 from app.models.localizacaoCidade.cidade import Cidade
 from app.schemas.form import CidadeForm
 
@@ -42,7 +42,7 @@ class FormParser:
         if not resposta_form.filtros:
             return config
 
-        filtros_invalidos = set(resposta_form.filtros) - set(filtros_possiveis)
+        filtros_invalidos = set(resposta_form.filtros) - set(FILTROS_POSSIVEIS)
         if filtros_invalidos:
             raise ValueError(
                 f"Valor inválido para filtro: {sorted(filtros_invalidos)[0]}"
@@ -51,7 +51,7 @@ class FormParser:
         # filtros_pre_busca
         filtros_pre_busca = config.get_filtros_pre_busca()
 
-        for filtro in filtros_pre_busca_possiveis:
+        for filtro in FILTROS_PRE_BUSCA_POSSIVEIS:
             filtros_pre_busca[filtro] = filtro in resposta_form.filtros
 
         config.set_filtros_pre_busca(filtros_pre_busca)
@@ -59,7 +59,7 @@ class FormParser:
         # filtros_pos_busca
         filtros_pos_busca = config.get_filtros_pos_busca()
 
-        for filtro in filtros_pos_busca_possiveis:
+        for filtro in FILTROS_POS_BUSCA_POSSIVEIS:
 
             if filtro in resposta_form.filtros:
                 filtros_pos_busca[filtro] = True
