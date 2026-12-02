@@ -1,8 +1,6 @@
 import app.models.localizacaoCidade.estrategia_localizacao_cidade as localizacao
-from app.models.parsing.form_parser import ConfigBusca
-
-class ImpossivelLocalizarCodigoCidade(Exception):
-    """As informações fornecidas não foram suficientes para a cidade do usuário."""
+from app.models.parsing.config_busca import ConfigBusca
+from app.exceptions import ImpossivelLocalizarCodigoCidade
 
 REGISTRO_LOCALIZADOR = {
     "localizacao_atual": localizacao.LocalizadorLatLon,

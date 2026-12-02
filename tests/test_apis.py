@@ -3,7 +3,8 @@ from unittest.mock import Mock
 import pytest
 
 from app.models.APIs.cnes import CnesApi, PaginadorCnesApi
-from app.models.APIs.ibge import IBGEApi, NenhumMunicipio
+from app.models.APIs.ibge import IBGEApi
+from app.exceptions import NenhumMunicipio
 
 
 def test_cnes_request(monkeypatch, resposta):

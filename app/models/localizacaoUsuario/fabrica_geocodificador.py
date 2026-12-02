@@ -1,8 +1,6 @@
 import app.models.localizacaoUsuario.estrategia_geocodificacao as geocod 
 from app.models.parsing.form_parser import ConfigBusca
-
-class ImpossivelLocalizar(Exception): 
-    """As informações fornecidas não foram suficientes para localizar o usuário."""
+from app.exceptions import ImpossivelLocalizar
 
 REGISTRO_GEOCODIFICADOR = { 
     "localizacao_atual": geocod.GeocodificadorLatLon, 

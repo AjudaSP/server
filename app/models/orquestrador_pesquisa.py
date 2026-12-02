@@ -7,10 +7,12 @@ from app.models.localizacaoCidade.estrategia_localizacao_cidade import Localizad
 from app.models.parsing.config_busca import ConfigBusca 
 from app.models.pesquisador import Pesquisador
 from app.models.localizacaoCidade.cidade import Cidade  
+from app.models.contexto_pesquisa import ContextoPesquisa
 
 class OrquestradorPesquisa:
     def __init__(self, config: ConfigBusca):
         self.config = config
+        self.contexto = ContextoPesquisa()
 
     def pesquisar(self) -> list[Estabelecimento]:
         self._localizar_usuario()
@@ -30,7 +32,9 @@ class OrquestradorPesquisa:
             .localizar()
         )
 
-        self.config.set_latitude_longitude_usuario(latitude, longitude)
+        # latitude, longitude
+        self.contexto.latitude = latitude
+        self.contexto.longitude = longitude
 
     def _resolver_cidades(self):
 
@@ -41,7 +45,11 @@ class OrquestradorPesquisa:
                 continue
 
             codigo_cidade = LocalizadorCidade(vars(cidade)).localizar()
-            cidade.codigo = codigo_cidade
+            self.contexto.cidades_interesse.append(Cidade(
+                cidade=cidade.cidade,
+                estado=cidade.estado,
+                codigo=codigo_cidade
+            ))
 
         # Localiza o código da cidade do usuário
         codigo_cidade_usuario = (
@@ -50,7 +58,7 @@ class OrquestradorPesquisa:
             .localizar()
         )
 
-        cidades = self.config.get_cidades_interesse()
+        cidades = self.contexto.cidades_interesse
 
         # Remove cidades duplicadas, preservando a ordem
         cidades_unicas = []
@@ -71,10 +79,10 @@ class OrquestradorPesquisa:
                                 codigo=codigo_cidade_usuario
                             ))
 
-        self.config.set_cidades_interesse(cidades_unicas)
+        self.contexto.cidades_interesse = cidades_unicas
 
     def _buscar(self) -> list[Estabelecimento]:
-        queries = TradutorConsulta(self.config).traduzir()
+        queries = TradutorConsulta(self.config, self.contexto).traduzir()
 
         estabelecimentos = []
 
@@ -91,7 +99,6 @@ class OrquestradorPesquisa:
     ) -> list[Estabelecimento]:
 
         return AplicadorFiltrosPosBusca(
-            self.config.get_filtros_pos_busca(),
-            self.config.get_campos_localizacao_usuario(),
+            self.config,
             estabelecimentos
         ).filtrar()

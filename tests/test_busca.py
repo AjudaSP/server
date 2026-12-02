@@ -24,7 +24,10 @@ def test_construtor_consulta_caps():
 
 
 def filtrar(estabelecimentos, *filtros, **localizacao):
-    return AplicadorFiltrosPosBusca(dict.fromkeys(filtros, True), localizacao, estabelecimentos).filtrar()
+    config = ConfigBusca()
+    config.filtros_pos_busca = dict.fromkeys(filtros, True)
+    config.campos_localizacao_usuario = localizacao or None
+    return AplicadorFiltrosPosBusca(config, estabelecimentos).filtrar()
 
 
 def test_sem_filtros(estab):

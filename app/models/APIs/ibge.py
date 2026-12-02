@@ -1,33 +1,72 @@
 import requests
-from typing import TypedDict, Any
 
-class NenhumMunicipio(Exception):
-    """A API não returnou nenhum municipio verifique o codigo de entrada."""
+from functools import lru_cache
+from typing import TypedDict
+
+from app.exceptions import NenhumMunicipio
+
+TIMEOUT = 10
 
 class Cidade(TypedDict):
     id: int
-    nome:str 
+    nome: str
 
 class IBGEApi:
-    base_url = "https://servicodados.ibge.gov.br/api/v1/localidades"
+
+    BASE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades"
 
     @staticmethod
-    def request_uf(uf: str):
-        response = requests.get(f"{IBGEApi.base_url}/estados/{uf}/municipios")
+    @lru_cache(maxsize=27)
+    def request_uf(uf: str) -> list[dict]:
+
+        uf = uf.upper()
+
+        response = requests.get(
+            f"{IBGEApi.BASE_URL}/estados/{uf}/municipios",
+            timeout=TIMEOUT
+        )
+
         response.raise_for_status()
-        if len(response.json())==0:
-            raise NenhumMunicipio
-        return IBGEApi.limpar(response.json(),['nome','id'])
+
+        dados = response.json()
+
+        if not dados:
+            raise NenhumMunicipio()
+
+        municipios = IBGEApi.limpar(
+            dados,
+            ["nome", "id"]
+        )
+
+        return [
+            {"nome": municipio["nome"], "id": municipio["id"]}
+            for municipio in municipios
+        ]
 
     @staticmethod
-    def limpar(dados,lista_de_informacoes):
-        dados_limpos=[]
-        for dado in dados:
-            dados_limpos.append({i:dado[i] for i in lista_de_informacoes})
-        return dados_limpos
+    def limpar(
+        dados: list[dict],
+        lista_de_informacoes: list[str]
+    ) -> list[dict]:
 
-    def request_regiao_imediada(regiao_imediata):
-        response = requests.get(f"{IBGEApi.base_url}/regiao-imediata/{regiao_imediata}/municipios")
+        return [
+            {
+                chave: dado[chave]
+                for chave in lista_de_informacoes
+            }
+            for dado in dados
+        ]
+
+    @staticmethod
+    def request_regiao_imediata(
+        regiao_imediata: int
+    ) -> list[dict]:
+
+        response = requests.get(
+            f"{IBGEApi.BASE_URL}/regiao-imediata/{regiao_imediata}/municipios",
+            timeout=TIMEOUT
+        )
+
         response.raise_for_status()
+
         return response.json()
-        

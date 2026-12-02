@@ -1,4 +1,5 @@
 from app.models.parsing.config_busca import ConfigBusca
+from app.models.contexto_pesquisa import ContextoPesquisa
 from app.models.settings import CODIGO_HOSPITAL, CODIGO_CAPS
 
 mapa_filtros = {
@@ -8,13 +9,17 @@ mapa_filtros = {
 
 class TradutorConsulta:
 
-    def __init__(self, config: ConfigBusca):
+    def __init__(self, config: ConfigBusca, contexto: ContextoPesquisa = None):
         self.config = config
+        if contexto is None:
+            contexto = ContextoPesquisa()
+            contexto.cidades_interesse = config.get_cidades_interesse()
+        self.contexto = contexto
 
     def traduzir(self) -> dict:
         queries = []
 
-        for cidade in self.config.get_cidades_interesse():
+        for cidade in self.contexto.cidades_interesse:
             codigo = cidade.codigo
             query = {
                 "tipo_de_unidade": self.mapear_centros(),
