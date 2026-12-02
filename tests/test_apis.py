@@ -6,15 +6,30 @@ from app.models.APIs.cnes import CnesApi, PaginadorCnesApi
 from app.models.APIs.ibge import IBGEApi
 from app.exceptions import NenhumMunicipio
 
+from unittest.mock import Mock
 
 def test_cnes_request(monkeypatch, resposta):
     get = Mock(return_value=resposta({}))
     monkeypatch.setattr("requests.get", get)
-    CnesApi.request(5, 355030, {"estabelecimento_possui_centro_cirurgico": 1}, offset=40)
-    get.assert_called_once_with(f"{CnesApi.base_url}/estabelecimentos", params={
-        "codigo_tipo_unidade": 5, "codigo_municipio": 355030, "limit": 20, "offset": 40,
-        "estabelecimento_possui_centro_cirurgico": 1,
-    })
+
+    CnesApi.request(
+        5,
+        355030,
+        {"estabelecimento_possui_centro_cirurgico": 1},
+        offset=40
+    )
+
+    get.assert_called_once_with(
+        f"{CnesApi.BASE_URL}/estabelecimentos",
+        params={
+            "codigo_tipo_unidade": 5,
+            "codigo_municipio": 355030,
+            "limit": 20,
+            "offset": 40,
+            "estabelecimento_possui_centro_cirurgico": 1,
+        },
+        timeout=10,
+    )
 
 
 def test_paginador_cnes(monkeypatch, resposta):

@@ -3,6 +3,7 @@ from app.models.localizacaoCidade.cidade import Cidade
 from app.models.preBusca.tradutor_consulta import TradutorConsulta
 from app.models.posBusca.aplicador_filtros_pos_busca import AplicadorFiltrosPosBusca
 from app.models.pesquisador import Pesquisador
+from app.models.contexto_pesquisa import ContextoPesquisa
 
 
 def test_construtor_consulta():
@@ -27,7 +28,10 @@ def filtrar(estabelecimentos, *filtros, **localizacao):
     config = ConfigBusca()
     config.filtros_pos_busca = dict.fromkeys(filtros, True)
     config.campos_localizacao_usuario = localizacao or None
-    return AplicadorFiltrosPosBusca(config, estabelecimentos).filtrar()
+    contexto = ContextoPesquisa()
+    contexto.latitude = localizacao.get("latitude")
+    contexto.longitude = localizacao.get("longitude")
+    return AplicadorFiltrosPosBusca(config, contexto, estabelecimentos).filtrar()
 
 
 def test_sem_filtros(estab):

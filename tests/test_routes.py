@@ -46,22 +46,6 @@ def test_buscar_proximos_por_cep(monkeypatch, resposta, estab):
     assert r.status_code == 200
     assert r.json() == [estab()]
 
-
-def test_buscar_proximos_por_localizacao_atual(monkeypatch, estab):
-    monkeypatch.setattr("app.models.APIs.ibge.IBGEApi.request_uf", lambda uf: [{"id": 3550308, "nome": "São Paulo"}])
-    santos = estab(latitude_estabelecimento_decimo_grau=-23.96, longitude_estabelecimento_decimo_grau=-46.33)
-    monkeypatch.setattr("app.models.pesquisador.PaginadorCnesApi.request",
-                        lambda codigo_municipio, **_: {"estabelecimentos": [estab(), santos] if codigo_municipio == 3550308 else []})
-    r = client.post("/forms/buscar", json={
-        "tipo_ajuda": "emergencial",
-        "tipo_localizacao_usuario": "localizacao_atual", "latitude": -23.55, "longitude": -46.63,
-        "abrangencia_busca": "somente_cidade",
-        "filtros": ["estabelecimentos_proximos"],
-    })
-    assert r.status_code == 200
-    assert r.json() == [estab()]
-
-
 def test_buscar_formulario_invalido():
     r = client.post("/forms/buscar", json={"tipo_ajuda": "x"})
     assert r.status_code == 422

@@ -100,5 +100,6 @@ class OrquestradorPesquisa:
 
         return AplicadorFiltrosPosBusca(
             self.config,
+            self.contexto,
             estabelecimentos
         ).filtrar()
