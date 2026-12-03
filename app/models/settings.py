@@ -13,7 +13,7 @@ FILTROS_POS_BUSCA_POSSIVEIS = [
 FILTROS_POSSIVEIS = FILTROS_PRE_BUSCA_POSSIVEIS + FILTROS_POS_BUSCA_POSSIVEIS
 
 # Caminho para o arquivo de dados de geolocalização dos municípios brasileiros
-GEOLOCATION_DATA_FILE = "data/geolocation/BR_Municipios_2025.zip"
+GEOLOCATION_DATA_FILE = "data/geolocation/SP_Municipios_2025.zip"
 
 # Códigos de tipo de unidade
 CODIGO_HOSPITAL = 5
