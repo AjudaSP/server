@@ -1,4 +1,5 @@
 
+import logging
 import os
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,8 @@ from requests import RequestException
 
 from app.exceptions import ErroDominio
 from .routers import forms, artigos
+
+logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI()
 
@@ -39,6 +42,8 @@ async def erro_dominio(request: Request, exc: ErroDominio):
 
 @app.exception_handler(RequestException)
 async def servico_externo(request: Request, exc: RequestException):
+    url = exc.request.url if exc.request is not None else "?"
+    logger.error("Falha ao chamar serviço externo %s: %r", url, exc)    
     return JSONResponse(
         status_code=502,
         content={"detail": "Serviço externo indisponível."},
