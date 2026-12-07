@@ -1,8 +1,10 @@
 import requests
-
+import os
 from functools import lru_cache
 from app.models.estabelecimento.estabelecimento import Estabelecimento
 
+PROXY = os.getenv("CNES_PROXY")
+PROXIES = {"https": PROXY} if PROXY else None
 
 TIMEOUT = 10
 BASE_URL = "https://apidadosabertos.saude.gov.br/cnes"
@@ -33,6 +35,7 @@ class CnesApi:
                 **filtros,
             },
             timeout=TIMEOUT,
+            proxies=PROXIES
         )
 
         response.raise_for_status()
